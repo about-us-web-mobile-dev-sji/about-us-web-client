@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 import { routes } from '../../../../app.routes';
 import { AuthFacade } from '../../application/auth.facade';
+import { DashboardFacade } from '../../../dashboard/application/dashboard.facade';
 import type { AuthenticatedUser } from '../../domain/models/authenticated-user.model';
 
 const user: AuthenticatedUser = {
@@ -25,6 +26,11 @@ describe('Protected application routes', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
+        // The dashboard page is rendered by /s/home; its data is not under test here.
+        {
+          provide: DashboardFacade,
+          useValue: { dashboard: signal(null), isLoading: signal(false), error: signal(null), load: async () => undefined },
+        },
         {
           provide: AuthFacade,
           useValue: {
