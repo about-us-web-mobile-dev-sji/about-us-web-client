@@ -16,22 +16,34 @@ import { PortalScopeFacade } from '../../../../portal/application/portal-scope.f
   imports: [RouterLink, ButtonDirective, ButtonIcon, ButtonLabel, LogoutButton],
   host: { class: 'grid min-h-dvh place-items-center p-6' },
   template: `
-    <section class="grid w-full max-w-lg gap-5 rounded-2xl border border-surface bg-surface-0 p-8 shadow-sm dark:bg-surface-900" aria-labelledby="forbidden-title">
-      <span class="grid size-12 place-items-center rounded-full bg-surface-100 text-xl text-muted-color dark:bg-surface-800" aria-hidden="true">
+    <section
+      class="grid w-full max-w-lg gap-5 rounded-2xl border border-surface bg-surface-0 p-8 shadow-sm dark:bg-surface-900"
+      aria-labelledby="forbidden-title"
+    >
+      <span
+        class="grid size-12 place-items-center rounded-full bg-surface-100 text-xl text-muted-color dark:bg-surface-800"
+        aria-hidden="true"
+      >
         <i class="pi pi-lock"></i>
       </span>
       <div class="grid gap-2">
-        <h1 id="forbidden-title" class="m-0 text-2xl font-semibold" i18n="@@forbidden-title">Vous n’avez pas accès à cette zone</h1>
+        <h1 id="forbidden-title" class="m-0 text-2xl font-semibold" i18n="@@forbidden-title">
+          Vous n’avez pas accès à cette zone
+        </h1>
         @if (auth.user(); as user) {
-          <p class="m-0 text-sm text-muted-color" i18n="@@forbidden-account">Connecté en tant que {{ user.email }}.</p>
+          <p class="m-0 text-sm text-muted-color" i18n="@@forbidden-account">
+            Connecté en tant que {{ user.email }}.
+          </p>
         }
       </div>
       @if (hasPortal()) {
-        <p class="m-0" i18n="@@forbidden-portal">Votre compte ne dispose pas des droits nécessaires pour ouvrir cette page.</p>
+        <p class="m-0" i18n="@@forbidden-portal">
+          Votre compte ne dispose pas des droits nécessaires pour ouvrir cette page.
+        </p>
       } @else {
         <p class="m-0" i18n="@@forbidden-mobile">
-          Cet espace web est réservé aux administrateurs et aux gérants d’espace. Pour consulter les contenus de votre école,
-          utilisez l’application About Us sur votre téléphone.
+          Cet espace web est réservé aux administrateurs et aux gérants d’espace. Pour consulter les
+          contenus de votre école, utilisez l’application About Us sur votre téléphone.
         </p>
       }
       <p class="m-0 text-sm text-muted-color" i18n="@@forbidden-contact">

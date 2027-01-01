@@ -153,6 +153,8 @@ export class SpaceWorkspace {
         icon: 'pi pi-users',
         path: `${base}/members`,
       },
+      // Le gérant invite dans l'école et dans l'espace (pas depuis l'organigramme de l'administrateur).
+      ...(this.schoolId() ? [] : [{ label: 'Invitations', icon: 'pi pi-envelope', path: `${base}/invitations` }]),
     ];
   });
 

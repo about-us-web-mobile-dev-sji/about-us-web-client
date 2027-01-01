@@ -81,6 +81,7 @@ export const routes: Routes = [
           { path: '', pathMatch: 'full', redirectTo: 'resources' },
           { path: 'resources', loadComponent: () => import('./features/spaces/presentation/pages/space-resources-page/space-resources-page').then((m) => m.SpaceResourcesPage) },
           { path: 'members', loadComponent: () => import('./features/spaces/presentation/pages/space-members-page/space-members-page').then((m) => m.SpaceMembersPage) },
+          { path: 'invitations', loadComponent: () => import('./features/school/presentation/pages/school-invitations-page/school-invitations-page').then((m) => m.SchoolInvitationsPage) },
         ],
       },
       {
@@ -93,6 +94,7 @@ export const routes: Routes = [
           { path: 'subspaces', loadComponent: () => import('./features/spaces/presentation/pages/space-subspaces-page/space-subspaces-page').then((m) => m.SpaceSubspacesPage) },
           { path: 'resources', loadComponent: () => import('./features/spaces/presentation/pages/space-resources-page/space-resources-page').then((m) => m.SpaceResourcesPage) },
           { path: 'members', loadComponent: () => import('./features/spaces/presentation/pages/space-members-page/space-members-page').then((m) => m.SpaceMembersPage) },
+          { path: 'invitations', loadComponent: () => import('./features/school/presentation/pages/school-invitations-page/school-invitations-page').then((m) => m.SchoolInvitationsPage) },
         ],
       },
       { path: 'events', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/event-logs/presentation/pages/event-logs-page/event-logs-page').then((m) => m.EventLogsPage) },

@@ -73,6 +73,8 @@ export class AdminLayout {
       ...(withSubspaces ? [{ pi: 'pi pi-sitemap', label: 'Sous-espaces', route: `${base}/subspaces` }] : []),
       { pi: 'pi pi-folder', label: 'Ressources', route: `${base}/resources` },
       { pi: 'pi pi-users', label: nav.membersLabel, route: `${base}/members` },
+      // L'invité rejoint l'école puis cet espace.
+      { pi: 'pi pi-envelope', label: 'Invitations', route: `${base}/invitations` },
     ];
   }
 

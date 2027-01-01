@@ -36,16 +36,16 @@ export class SchoolMembershipFacade {
 
 
   /** UC-16: sends the invitation e-mail (link + Google sign-in). */
-  inviteMember(schoolId: string, command: InviteMemberCommand): Promise<SentInvitation> {
-    return this.service.inviteMember(schoolId, command);
+  inviteMember(schoolId: string, command: InviteMemberCommand, spaceId?: string): Promise<SentInvitation> {
+    return this.service.inviteMember(schoolId, command, spaceId);
   }
 
   listMembers(schoolId: string, query: MemberListQuery): Promise<MemberPage> {
     return this.service.listMembers(schoolId, query);
   }
 
-  listInvitations(schoolId: string, query: InvitationListQuery): Promise<InvitationPage> {
-    return this.service.listInvitations(schoolId, query);
+  listInvitations(schoolId: string, query: InvitationListQuery, spaceId?: string): Promise<InvitationPage> {
+    return this.service.listInvitations(schoolId, query, spaceId);
   }
 
   resendInvitation(schoolId: string, invitationId: string): Promise<SchoolInvitation> {

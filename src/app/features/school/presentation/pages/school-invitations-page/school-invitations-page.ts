@@ -78,9 +78,19 @@ export class SchoolInvitationsPage implements OnInit {
   private readonly notify = inject(NotifyService);
   private readonly confirmation = inject(ConfirmationService);
 
-  readonly schoolId = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('schoolId') ?? '')), {
+  private readonly params = inject(ActivatedRoute).paramMap;
+  readonly schoolId = toSignal(this.params.pipe(map((p) => p.get('schoolId') ?? '')), {
     initialValue: '',
   });
+  /**
+   * Onglet Invitations d'un espace, pour son gérant (/s/spaces/…/invitations) : les invitations
+   * de cet espace seulement, et l'invité rejoint l'école puis l'espace. Ni renvoi ni annulation
+   * (réservés à l'administrateur de l'école).
+   */
+  readonly spaceId = toSignal(this.params.pipe(map((p) => (p.get('schoolId') ? '' : (p.get('spaceId') ?? '')))), {
+    initialValue: '',
+  });
+  readonly spaceMode = computed(() => !!this.spaceId());
   readonly menu = viewChild.required<Menu>('menu');
   menuItems: MenuItem[] = [];
 
@@ -149,7 +159,8 @@ export class SchoolInvitationsPage implements OnInit {
 
   async load(): Promise<void> {
     const schoolId = this.schoolId();
-    if (!schoolId) return;
+    const spaceId = this.spaceId();
+    if (!schoolId && !spaceId) return;
     const request = ++this.requestId;
     this.isLoading.set(true);
     this.loadError.set(null);
@@ -160,7 +171,7 @@ export class SchoolInvitationsPage implements OnInit {
         search: this.search() || undefined,
         page: this.page(),
         limit: this.limit(),
-      });
+      }, spaceId || undefined);
       // Une réponse plus ancienne (frappe rapide, changement d'onglet) ne doit pas écraser la dernière.
       if (request === this.requestId) this.result.set(page);
     } catch (error) {
@@ -193,6 +204,7 @@ export class SchoolInvitationsPage implements OnInit {
   }
 
   hasActions(invitation: SchoolInvitation): boolean {
+    if (this.spaceMode()) return false;
     return canResendInvitation(invitation.status) || canCancelInvitation(invitation.status);
   }
 

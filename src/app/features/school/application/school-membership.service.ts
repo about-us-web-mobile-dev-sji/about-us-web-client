@@ -29,16 +29,16 @@ export class SchoolMembershipService {
   }
 
 
-  inviteMember(schoolId: string, command: InviteMemberCommand): Promise<SentInvitation> {
-    return this.repository.inviteMember(schoolId, command);
+  inviteMember(schoolId: string, command: InviteMemberCommand, spaceId?: string): Promise<SentInvitation> {
+    return this.repository.inviteMember(schoolId, command, spaceId);
   }
 
   listMembers(schoolId: string, query: MemberListQuery): Promise<MemberPage> {
     return this.repository.listMembers(schoolId, query);
   }
 
-  listInvitations(schoolId: string, query: InvitationListQuery): Promise<InvitationPage> {
-    return this.repository.listInvitations(schoolId, query);
+  listInvitations(schoolId: string, query: InvitationListQuery, spaceId?: string): Promise<InvitationPage> {
+    return this.repository.listInvitations(schoolId, query, spaceId);
   }
 
   resendInvitation(schoolId: string, invitationId: string): Promise<SchoolInvitation> {

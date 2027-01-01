@@ -23,8 +23,9 @@ export interface SchoolMembershipRepository {
   ): Promise<ReplaceAdministratorResult>;
   /** UC-16: the signed-in user joins the school with the token received by e-mail. */
   acceptInvitation(schoolId: string, token: string): Promise<AcceptedInvitation>;
-  inviteMember(schoolId: string, command: InviteMemberCommand): Promise<SentInvitation>;
-  listInvitations(schoolId: string, query: InvitationListQuery): Promise<InvitationPage>;
+  /** Avec `spaceId`, invitation du gérant de cet espace (l'invité rejoint aussi l'espace). */
+  inviteMember(schoolId: string, command: InviteMemberCommand, spaceId?: string): Promise<SentInvitation>;
+  listInvitations(schoolId: string, query: InvitationListQuery, spaceId?: string): Promise<InvitationPage>;
   /** Administrateur : tous les membres (hors révoqués) ; membre : les membres actifs, sans e-mail. */
   listMembers(schoolId: string, query: MemberListQuery): Promise<MemberPage>;
   /** Crée une nouvelle invitation (nouvel id, nouveau jeton, 7 jours) et annule les anciennes en attente. */
