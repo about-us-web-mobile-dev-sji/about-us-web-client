@@ -70,7 +70,7 @@
         [outlined]="true"
         [rounded]="true"
         size="small"
-        [disabled]="editing() !== null"
+        [disabled]="editing() !== null || editingDomains()"
         [ariaLabel]="'Modifier : ' + item.label"
         (onClick)="startEdit(item)"
       />
@@ -145,6 +145,77 @@
             @for (item of contactItems(current); track item.key) {
               <ng-container *ngTemplateOutlet="editableRow; context: { $implicit: item }" />
             }
+          </dl>
+        </p-card>
+      </section>
+
+      <!-- Accès -->
+      <section class="au-settings-section" aria-labelledby="school-access-title">
+        <div class="au-settings-intro">
+          <h2 id="school-access-title">Accès</h2>
+          <p>Limitez les invitations aux comptes Google de l'établissement. Laissez vide pour accepter toute adresse Google vérifiée.</p>
+        </div>
+        <p-card class="au-flush">
+          <dl class="m-0">
+            <div class="au-panel-row" [class.is-editing]="editingDomains()">
+              <dt>
+                @if (editingDomains()) {
+                  <label for="edit-domains">Domaines autorisés</label>
+                } @else {
+                  Domaines autorisés
+                }
+              </dt>
+              @if (editingDomains()) {
+                <dd class="au-panel-edit">
+                  <input
+                    pInputText
+                    pSize="small"
+                    class="w-full"
+                    id="edit-domains"
+                    placeholder="lycee-essos.cm, staff.lycee-essos.cm"
+                    [formControl]="domainsDraft"
+                    [invalid]="domainsDraft.invalid && domainsDraft.touched"
+                    [attr.aria-describedby]="domainsDraft.invalid && domainsDraft.touched ? 'domains-error' : 'domains-help'"
+                    (keydown.enter)="saveDomains()"
+                    (keydown.escape)="cancelDomainsEdit()"
+                  />
+                  @if (domainsDraft.invalid && domainsDraft.touched) {
+                    <p-message id="domains-error" severity="error" size="small" variant="simple">
+                      Séparez les domaines par des virgules, par exemple : lycee-essos.cm
+                    </p-message>
+                  } @else {
+                    <small id="domains-help" class="text-muted-color">Séparez les domaines par des virgules.</small>
+                  }
+                </dd>
+                <div class="au-panel-action flex gap-1">
+                  <p-button icon="pi pi-check" size="small" [rounded]="true" [loading]="isSavingDomains()" ariaLabel="Enregistrer : Domaines autorisés" (onClick)="saveDomains()" />
+                  <p-button icon="pi pi-times" size="small" severity="secondary" [text]="true" [rounded]="true" [disabled]="isSavingDomains()" ariaLabel="Annuler" (onClick)="cancelDomainsEdit()" />
+                </div>
+              } @else {
+                <dd>
+                  @if (current.allowedDomains.length) {
+                    <span class="flex flex-wrap gap-2">
+                      @for (domain of current.allowedDomains; track domain) {
+                        <p-tag [value]="domain" severity="secondary" />
+                      }
+                    </span>
+                  } @else {
+                    <span class="font-normal text-muted-color">Toute adresse Google vérifiée</span>
+                  }
+                </dd>
+                <p-button
+                  class="au-panel-action"
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  [outlined]="true"
+                  [rounded]="true"
+                  size="small"
+                  [disabled]="editing() !== null"
+                  ariaLabel="Modifier : Domaines autorisés"
+                  (onClick)="startDomainsEdit(current)"
+                />
+              }
+            </div>
           </dl>
         </p-card>
       </section>

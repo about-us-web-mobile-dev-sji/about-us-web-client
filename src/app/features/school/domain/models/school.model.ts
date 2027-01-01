@@ -24,6 +24,8 @@ export interface School {
   email: string | null;
   website: string | null;
   logo: string | null;
+  /** Domaines Google Workspace autorisés (§4.6) ; vide = aucune restriction. */
+  allowedDomains: string[];
   status: SchoolStatus | null;
   createdAt: Date;
   updatedAt: Date;
@@ -62,4 +64,5 @@ export interface UpdateSchoolCommand {
   email?: string | null;
   website?: string | null;
   logo?: string | null;
+  allowedDomains?: string[];
 }
