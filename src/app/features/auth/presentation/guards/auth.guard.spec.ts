@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 import { routes } from '../../../../app.routes';
 import { AuthFacade } from '../../application/auth.facade';
+import { PortalScopeFacade } from '../../../portal/application/portal-scope.facade';
 import type { AuthenticatedUser } from '../../domain/models/authenticated-user.model';
 
 const user: AuthenticatedUser = {
@@ -18,13 +19,25 @@ const user: AuthenticatedUser = {
 describe('Protected application routes', () => {
   const currentUser = signal<AuthenticatedUser | null>(null);
   const initialize = vi.fn<() => Promise<void>>();
+  const managedSpaces = signal<{ id: string; schoolId: string; name: string; kind: string }[]>([]);
 
   beforeEach(() => {
     currentUser.set(null);
+    managedSpaces.set([]);
     initialize.mockReset().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
+        {
+          provide: PortalScopeFacade,
+          useValue: {
+            load: async () => undefined,
+            hasScope: () => managedSpaces().length > 0,
+            managedSpaces,
+            administeredSchools: () => managedSpaces().filter((s) => s.kind === 'SCHOOL_ROOT'),
+            managedStandardSpaces: () => managedSpaces().filter((s) => s.kind !== 'SCHOOL_ROOT'),
+          },
+        },
         {
           provide: AuthFacade,
           useValue: {
@@ -53,6 +66,18 @@ describe('Protected application routes', () => {
     currentUser.set(user);
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/s/home');
+    expect(TestBed.inject(Router).url).toBe('/forbidden');
+  });
+
+  it('opens the portal to a school administrator, without the platform pages', async () => {
+    currentUser.set(user);
+    managedSpaces.set([{ id: 'r1', schoolId: 's1', name: 'Lycée Essos', kind: 'SCHOOL_ROOT' }]);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/s/home');
+    expect(TestBed.inject(Router).url).toBe('/s/home');
+    expect(harness.routeNativeElement?.textContent).toContain('Lycée Essos');
+
+    await harness.navigateByUrl('/s/users');
     expect(TestBed.inject(Router).url).toBe('/forbidden');
   });
 

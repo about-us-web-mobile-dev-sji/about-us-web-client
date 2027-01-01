@@ -7,9 +7,11 @@
         Consultez et gérez toutes les écoles enregistrées sur la plateforme.
       </p>
     </div>
-    <div class="au-page-actions">
-      <p-button label="Ajouter une école" icon="pi pi-plus" [disabled]="facade.isLoading()" (onClick)="openCreateDialog()" />
-    </div>
+    @if (auth.isSuperAdmin()) {
+      <div class="au-page-actions">
+        <p-button label="Ajouter une école" icon="pi pi-plus" [disabled]="facade.isLoading()" (onClick)="openCreateDialog()" />
+      </div>
+    }
   </header>
 
   @if (facade.isLoading() && facade.schools().length === 0) {
@@ -22,7 +24,9 @@
       <div class="grid justify-items-center gap-4 py-8 text-center">
         <span class="au-school-logo is-initial" aria-hidden="true"><i class="pi pi-building"></i></span>
         <p i18n="@@schools-list-empty" class="m-0 text-muted-color">Aucune école enregistrée pour le moment.</p>
-        <p-button label="Ajouter une école" icon="pi pi-plus" (onClick)="openCreateDialog()" />
+        @if (auth.isSuperAdmin()) {
+          <p-button label="Ajouter une école" icon="pi pi-plus" (onClick)="openCreateDialog()" />
+        }
       </div>
     </p-card>
   } @else {
