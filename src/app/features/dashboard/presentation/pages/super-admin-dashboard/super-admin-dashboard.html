@@ -1,3 +1,79 @@
-<div class="flex flex-1 items-center justify-center">
-  <h1 i18n="@@welcome" class="m-0 text-center text-[clamp(1.75rem,4vw,3rem)] font-semibold">Bienvenue, Super Admin</h1>
+<div class="au-page w-full">
+  <header class="au-page-head">
+    <div>
+      <h1 i18n="@@dashboard-title" class="au-page-title">Tableau de bord</h1>
+      <p i18n="@@dashboard-description" class="m-0 mt-1 text-sm text-muted-color">
+        Écoles, utilisateurs, corpus, traitements et alertes de la plateforme.
+      </p>
+    </div>
+    <div class="au-page-actions">
+      <p-button
+        icon="pi pi-refresh"
+        [outlined]="true"
+        label="Actualiser"
+        i18n-label="@@dashboard-refresh"
+        [loading]="facade.isLoading()"
+        (onClick)="facade.load()"
+      />
+    </div>
+  </header>
+
+  @if (facade.error(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  }
+
+  @if (facade.isLoading() && !facade.dashboard()) {
+    <div class="grid justify-items-center gap-3 py-12 text-muted-color">
+      <p-progress-spinner strokeWidth="4" class="h-10! w-10!" />
+      <p i18n="@@dashboard-loading" class="m-0">Chargement du tableau de bord…</p>
+    </div>
+  } @else if (facade.dashboard(); as dashboard) {
+    @if (dashboard.alerts.length > 0) {
+      <section class="grid gap-2 mb-6" aria-labelledby="dashboard-alerts">
+        <h2 id="dashboard-alerts" i18n="@@dashboard-alerts" class="text-base font-semibold m-0">Alertes</h2>
+        @for (alert of dashboard.alerts; track alert.code) {
+          <p-message [severity]="alertSeverity(alert)">{{ alertText(alert) }}</p-message>
+        }
+      </section>
+    }
+
+    <ul class="grid gap-4 p-0 m-0 list-none" style="grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr))">
+      @for (tile of tiles(); track tile.label) {
+        <li>
+          <p-card>
+            <p class="m-0 text-sm text-muted-color">{{ tile.label }}</p>
+            <p class="au-num m-0 mt-1 text-3xl font-semibold">{{ tile.value }}</p>
+            <p class="m-0 mt-2 text-sm text-muted-color">{{ tile.detail }}</p>
+            @if (tile.link) {
+              <a class="mt-3 inline-block text-sm text-primary" [routerLink]="tile.link" i18n="@@dashboard-open">Ouvrir</a>
+            }
+          </p-card>
+        </li>
+      }
+    </ul>
+
+    <section class="mt-6" aria-labelledby="dashboard-indexing">
+      <p-card>
+        <h2 id="dashboard-indexing" i18n="@@dashboard-indexing" class="text-base font-semibold m-0 mb-3">
+          Traitement des documents
+        </h2>
+        @if (indexing(); as states) {
+          <dl class="grid gap-4 m-0" style="grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr))">
+            @for (state of states; track state.label) {
+              <div>
+                <dt class="text-sm text-muted-color">{{ state.label }}</dt>
+                <dd class="au-num m-0 text-2xl font-semibold">{{ state.value }}</dd>
+              </div>
+            }
+          </dl>
+        } @else {
+          <p i18n="@@dashboard-indexing-unavailable" class="m-0 text-muted-color">État d'indexation indisponible.</p>
+        }
+      </p-card>
+    </section>
+
+    <p class="mt-4 text-xs text-muted-color">
+      <span i18n="@@dashboard-generated">Mis à jour le</span> {{ dashboard.generatedAt | date: 'short' }}
+    </p>
+  }
 </div>
