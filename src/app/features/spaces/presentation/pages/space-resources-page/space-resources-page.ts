@@ -126,201 +126,6 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
         </p-iconfield>
       </div>
 
-      <input
-        #fileInput
-        type="file"
-        class="sr-only"
-        [attr.accept]="acceptForCategorie()"
-        (change)="onFileSelected($event)"
-      />
-
-      <app-modal
-        [(visible)]="addDialogOpen"
-        variant="brand"
-        icon="pi pi-plus"
-        title="Ajouter un média"
-        description="Les photos sont converties en WebP dans le navigateur avant l'envoi."
-        [busy]="uploading()"
-        size="md"
-      >
-        <div class="grid gap-4">
-          <fieldset class="grid gap-2 m-0 p-0 border-none">
-            <legend class="text-sm font-medium mb-1">Type de média</legend>
-            <div class="flex flex-wrap gap-3">
-              @for (opt of categorieOptions; track opt.value) {
-                <label class="flex items-center gap-2 text-sm cursor-pointer">
-                  <input
-                    type="radio"
-                    name="media-categorie"
-                    [value]="opt.value"
-                    [(ngModel)]="categorieDraft"
-                    [disabled]="uploading()"
-                  />
-                  {{ opt.label }}
-                </label>
-              }
-            </div>
-          </fieldset>
-
-          <fieldset class="grid gap-2 m-0 p-0 border-none">
-            <legend class="text-sm font-medium mb-1">Source</legend>
-            <div class="flex flex-wrap gap-3">
-              @for (opt of sourceOptions; track opt.value) {
-                <label class="flex items-center gap-2 text-sm cursor-pointer">
-                  <input
-                    type="radio"
-                    name="media-source"
-                    [value]="opt.value"
-                    [(ngModel)]="sourceDraft"
-                    [disabled]="uploading()"
-                  />
-                  {{ opt.label }}
-                </label>
-              }
-            </div>
-          </fieldset>
-
-          <div class="grid gap-1.5">
-            <label for="media-nom" class="text-sm font-medium">Nom du média</label>
-            <input
-              pInputText
-              id="media-nom"
-              type="text"
-              class="w-full"
-              placeholder="Ex. Photo de couverture"
-              [(ngModel)]="nomDraft"
-              [disabled]="uploading()"
-            />
-          </div>
-
-          @if (sourceDraft === 'web') {
-            <div class="grid gap-1.5">
-              <label for="media-url" class="text-sm font-medium">URL</label>
-              <input
-                pInputText
-                id="media-url"
-                type="url"
-                class="w-full"
-                placeholder="https://exemple.com/fichier"
-                [(ngModel)]="sourceUrlDraft"
-                [disabled]="uploading()"
-              />
-            </div>
-          } @else {
-            <div class="grid gap-1.5">
-              <span class="text-sm font-medium">Fichier local</span>
-              <div class="flex flex-wrap items-center gap-2">
-                <p-button
-                  label="Choisir un fichier"
-                  icon="pi pi-folder-open"
-                  severity="secondary"
-                  [outlined]="true"
-                  [disabled]="uploading()"
-                  (onClick)="pickFile()"
-                />
-                <span class="text-sm text-muted-color">
-                  {{ selectedFile()?.name || 'Aucun fichier sélectionné' }}
-                </span>
-              </div>
-            </div>
-          }
-        </div>
-
-        <ng-container modalFooter>
-          <p-button
-            label="Annuler"
-            severity="secondary"
-            [outlined]="true"
-            [disabled]="uploading()"
-            (onClick)="closeAddModal()"
-          />
-          <p-button
-            label="Valider"
-            icon="pi pi-check"
-            [loading]="uploading()"
-            (onClick)="submitAdd()"
-          />
-        </ng-container>
-      </app-modal>
-
-      <app-modal
-        [(visible)]="replaceDialogOpen"
-        variant="neutral"
-        icon="pi pi-refresh"
-        title="Remplacer le fichier"
-        [description]="replaceDescription()"
-        [busy]="replacing()"
-        size="md"
-      >
-        <div class="grid gap-1.5">
-          <span class="text-sm font-medium">Nouveau fichier</span>
-          <div class="flex flex-wrap items-center gap-2">
-            <p-button
-              label="Choisir un fichier"
-              icon="pi pi-folder-open"
-              severity="secondary"
-              [outlined]="true"
-              [disabled]="replacing()"
-              (onClick)="pickReplaceFile()"
-            />
-            <span class="text-sm text-muted-color">{{ replaceFile()?.name || 'Aucun fichier sélectionné' }}</span>
-          </div>
-          <small class="text-muted-color">Même type que le document actuel. Il sera de nouveau indexé pour le chat.</small>
-        </div>
-        <ng-container modalFooter>
-          <p-button label="Annuler" severity="secondary" [outlined]="true" [disabled]="replacing()" (onClick)="replaceDialogOpen.set(false)" />
-          <p-button label="Remplacer" icon="pi pi-check" [loading]="replacing()" [disabled]="!replaceFile()" (onClick)="submitReplace()" />
-        </ng-container>
-      </app-modal>
-
-      <app-modal
-        [(visible)]="versionsDialogOpen"
-        variant="neutral"
-        icon="pi pi-history"
-        title="Historique des versions"
-        [description]="versionsOf()?.nom ?? ''"
-        size="lg"
-      >
-        @if (versionsLoading()) {
-          <p class="m-0 text-muted-color">Chargement des versions…</p>
-        } @else if (versions(); as list) {
-          <ul class="m-0 grid list-none gap-3 p-0">
-            <li class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <p class="m-0 font-semibold">
-                  <span class="au-num">v{{ list.current.version }}</span> · {{ list.current.nom }}
-                </p>
-                <p class="m-0 text-sm text-muted-color">
-                  Déposée le <span class="au-num">{{ list.current.createdAt | date: 'd MMM y, HH:mm' }}</span> · {{ formatSize(list.current.taille) }}
-                </p>
-              </div>
-              <p-tag value="Actuelle" severity="success" />
-            </li>
-            @for (entry of list.previous; track entry.version) {
-              <li class="flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="m-0 font-semibold">
-                    <span class="au-num">v{{ entry.version }}</span> · {{ entry.nom }}
-                  </p>
-                  <p class="m-0 text-sm text-muted-color">
-                    Remplacée le <span class="au-num">{{ entry.replacedAt | date: 'd MMM y, HH:mm' }}</span> · {{ formatSize(entry.taille) }}
-                  </p>
-                </div>
-                <a pButton [text]="true" severity="secondary" [href]="entry.url" target="_blank" rel="noopener noreferrer">
-                  <i pButtonIcon class="pi pi-external-link"></i>
-                  <span pButtonLabel>Ouvrir</span>
-                </a>
-              </li>
-            } @empty {
-              <li class="text-sm text-muted-color">Aucune version précédente : ce document n'a jamais été remplacé.</li>
-            }
-          </ul>
-        }
-        <ng-container modalFooter>
-          <p-button label="Fermer" severity="secondary" [outlined]="true" (onClick)="versionsDialogOpen.set(false)" />
-        </ng-container>
-      </app-modal>
-
       <p-card class="au-flush" aria-label="Ressources de l'espace">
         @if (items().length === 0 && !loading()) {
         <div class="au-empty">
@@ -392,6 +197,202 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
         }
       </p-card>
     </div>
+
+    <!-- Hors du flux de .au-page (charte § 6) : champ de fichier et modals. -->
+    <input
+      #fileInput
+      type="file"
+      class="sr-only"
+      [attr.accept]="acceptForCategorie()"
+      (change)="onFileSelected($event)"
+    />
+
+    <app-modal
+      [(visible)]="addDialogOpen"
+      variant="brand"
+      icon="pi pi-plus"
+      title="Ajouter un média"
+      description="Les photos sont converties en WebP dans le navigateur avant l'envoi."
+      [busy]="uploading()"
+      size="md"
+    >
+      <div class="grid gap-4">
+        <fieldset class="grid gap-2 m-0 p-0 border-none">
+          <legend class="text-sm font-medium mb-1">Type de média</legend>
+          <div class="flex flex-wrap gap-3">
+            @for (opt of categorieOptions; track opt.value) {
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="radio"
+                  name="media-categorie"
+                  [value]="opt.value"
+                  [(ngModel)]="categorieDraft"
+                  [disabled]="uploading()"
+                />
+                {{ opt.label }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="grid gap-2 m-0 p-0 border-none">
+          <legend class="text-sm font-medium mb-1">Source</legend>
+          <div class="flex flex-wrap gap-3">
+            @for (opt of sourceOptions; track opt.value) {
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="radio"
+                  name="media-source"
+                  [value]="opt.value"
+                  [(ngModel)]="sourceDraft"
+                  [disabled]="uploading()"
+                />
+                {{ opt.label }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <div class="grid gap-1.5">
+          <label for="media-nom" class="text-sm font-medium">Nom du média</label>
+          <input
+            pInputText
+            id="media-nom"
+            type="text"
+            class="w-full"
+            placeholder="Ex. Photo de couverture"
+            [(ngModel)]="nomDraft"
+            [disabled]="uploading()"
+          />
+        </div>
+
+        @if (sourceDraft === 'web') {
+          <div class="grid gap-1.5">
+            <label for="media-url" class="text-sm font-medium">URL</label>
+            <input
+              pInputText
+              id="media-url"
+              type="url"
+              class="w-full"
+              placeholder="https://exemple.com/fichier"
+              [(ngModel)]="sourceUrlDraft"
+              [disabled]="uploading()"
+            />
+          </div>
+        } @else {
+          <div class="grid gap-1.5">
+            <span class="text-sm font-medium">Fichier local</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <p-button
+                label="Choisir un fichier"
+                icon="pi pi-folder-open"
+                severity="secondary"
+                [outlined]="true"
+                [disabled]="uploading()"
+                (onClick)="pickFile()"
+              />
+              <span class="text-sm text-muted-color">
+                {{ selectedFile()?.name || 'Aucun fichier sélectionné' }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <ng-container modalFooter>
+        <p-button
+          label="Annuler"
+          severity="secondary"
+          [outlined]="true"
+          [disabled]="uploading()"
+          (onClick)="closeAddModal()"
+        />
+        <p-button
+          label="Valider"
+          icon="pi pi-check"
+          [loading]="uploading()"
+          (onClick)="submitAdd()"
+        />
+      </ng-container>
+    </app-modal>
+
+    <app-modal
+      [(visible)]="replaceDialogOpen"
+      variant="neutral"
+      icon="pi pi-refresh"
+      title="Remplacer le fichier"
+      [description]="replaceDescription()"
+      [busy]="replacing()"
+      size="md"
+    >
+      <div class="grid gap-1.5">
+        <span class="text-sm font-medium">Nouveau fichier</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <p-button
+            label="Choisir un fichier"
+            icon="pi pi-folder-open"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="replacing()"
+            (onClick)="pickReplaceFile()"
+          />
+          <span class="text-sm text-muted-color">{{ replaceFile()?.name || 'Aucun fichier sélectionné' }}</span>
+        </div>
+        <small class="text-muted-color">Même type que le document actuel. Il sera de nouveau indexé pour le chat.</small>
+      </div>
+      <ng-container modalFooter>
+        <p-button label="Annuler" severity="secondary" [outlined]="true" [disabled]="replacing()" (onClick)="replaceDialogOpen.set(false)" />
+        <p-button label="Remplacer" icon="pi pi-check" [loading]="replacing()" [disabled]="!replaceFile()" (onClick)="submitReplace()" />
+      </ng-container>
+    </app-modal>
+
+    <app-modal
+      [(visible)]="versionsDialogOpen"
+      variant="neutral"
+      icon="pi pi-history"
+      title="Historique des versions"
+      [description]="versionsOf()?.nom ?? ''"
+      size="lg"
+    >
+      @if (versionsLoading()) {
+        <p class="m-0 text-muted-color">Chargement des versions…</p>
+      } @else if (versions(); as list) {
+        <ul class="m-0 grid list-none gap-3 p-0">
+          <li class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="m-0 font-semibold">
+                <span class="au-num">v{{ list.current.version }}</span> · {{ list.current.nom }}
+              </p>
+              <p class="m-0 text-sm text-muted-color">
+                Déposée le <span class="au-num">{{ list.current.createdAt | date: 'd MMM y, HH:mm' }}</span> · {{ formatSize(list.current.taille) }}
+              </p>
+            </div>
+            <p-tag value="Actuelle" severity="success" />
+          </li>
+          @for (entry of list.previous; track entry.version) {
+            <li class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="m-0 font-semibold">
+                  <span class="au-num">v{{ entry.version }}</span> · {{ entry.nom }}
+                </p>
+                <p class="m-0 text-sm text-muted-color">
+                  Remplacée le <span class="au-num">{{ entry.replacedAt | date: 'd MMM y, HH:mm' }}</span> · {{ formatSize(entry.taille) }}
+                </p>
+              </div>
+              <a pButton [text]="true" severity="secondary" [href]="entry.url" target="_blank" rel="noopener noreferrer">
+                <i pButtonIcon class="pi pi-external-link"></i>
+                <span pButtonLabel>Ouvrir</span>
+              </a>
+            </li>
+          } @empty {
+            <li class="text-sm text-muted-color">Aucune version précédente : ce document n'a jamais été remplacé.</li>
+          }
+        </ul>
+      }
+      <ng-container modalFooter>
+        <p-button label="Fermer" severity="secondary" [outlined]="true" (onClick)="versionsDialogOpen.set(false)" />
+      </ng-container>
+    </app-modal>
   `,
 })
 export class SpaceResourcesPage implements OnInit {
