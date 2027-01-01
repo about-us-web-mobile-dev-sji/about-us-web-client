@@ -1223,6 +1223,18 @@
         <source>Tu ne gères pas cet espace.</source>
         <target>You do not manage this space.</target>
       </trans-unit>
+      <trans-unit id="error.SPACE_MEMBER_IS_MANAGER" datatype="html">
+        <source>Cette personne est le gestionnaire de l’espace : retire d’abord le gestionnaire.</source>
+        <target>This person is the manager of the space: remove the manager first.</target>
+      </trans-unit>
+      <trans-unit id="error.USER_EMAIL_ALREADY_USED" datatype="html">
+        <source>Un compte existe déjà avec cette adresse, lié à un autre compte Google. Connecte-toi avec le compte Google d’origine.</source>
+        <target>An account already exists with this address, linked to another Google account. Sign in with the original Google account.</target>
+      </trans-unit>
+      <trans-unit id="spaces-load-members-error" datatype="html">
+        <source>Impossible de charger les membres de l&apos;école.</source>
+        <target>Unable to load the school members.</target>
+      </trans-unit>
       <trans-unit id="error.SPACE_MEMBER_NOT_IN_SCHOOL" datatype="html">
         <source>Cette personne n’est pas membre actif de l’école.</source>
         <target>This person is not an active member of the school.</target>

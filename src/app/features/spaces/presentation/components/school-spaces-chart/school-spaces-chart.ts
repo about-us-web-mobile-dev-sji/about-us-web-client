@@ -19,7 +19,7 @@ import { SpaceFacade } from '../../../application/space.facade';
 import { mapSpacesToOrgChartNodes } from '../../../infrastructure/mappers/space-org-chart.mapper';
 import type { Space, SpaceEffectiveManagers } from '../../../domain/models/space.model';
 import { SpaceKind, SpaceStatus } from '../../../domain/models/space.model';
-import type { User } from '../../../../users/domain/models/user.model';
+import type { UserSummary } from '../../../../../shared/users/user-summary';
 import { userLabel } from '../../../../../shared/users/user-summary';
 
 export interface SpaceManagerInfo {
@@ -254,10 +254,9 @@ export class SchoolSpacesChart {
       });
       this.cancelAssignAdmin();
       await this.loadTree(this.schoolId());
-    } catch {
-      this.notifyActionError(
-        $localize`:@@spaces-assign-admin-error:Impossible d'assigner l'administrateur.`,
-      );
+    } catch (error) {
+      // Le message de l'API dit pourquoi (ex. personne hors de l'école, gérant déjà en place).
+      this.notify.fromError(error, $localize`:@@spaces-assign-admin-error:Impossible d'assigner l'administrateur.`);
     } finally {
       this.isAssigningManager.set(false);
     }
@@ -274,10 +273,9 @@ export class SchoolSpacesChart {
     try {
       await this.spaceFacade.removeManager(space.id);
       await this.loadTree(this.schoolId());
-    } catch {
-      this.notifyActionError(
-        $localize`:@@spaces-remove-admin-error:Impossible de retirer l'administrateur.`,
-      );
+    } catch (error) {
+      // Le message de l'API dit pourquoi (ex. personne hors de l'école, gérant déjà en place).
+      this.notify.fromError(error, $localize`:@@spaces-remove-admin-error:Impossible de retirer l'administrateur.`);
     } finally {
       this.isAssigningManager.set(false);
     }
@@ -665,10 +663,13 @@ export class SchoolSpacesChart {
 
   private async loadUsers(schoolId: string): Promise<void> {
     try {
-      const users = await this.spaceFacade.listActiveUsersForSchool(schoolId);
+      const users = await this.spaceFacade.listActiveMembersForSchool(schoolId);
       this.userOptions.set(users.map((user) => this.toUserOption(user)));
     } catch {
       this.userOptions.set([]);
+      this.notifyActionError(
+        $localize`:@@spaces-load-members-error:Impossible de charger les membres de l'école.`,
+      );
     }
   }
 
@@ -698,7 +699,7 @@ export class SchoolSpacesChart {
     };
   }
 
-  private toUserOption(user: User): UserOption {
+  private toUserOption(user: UserSummary): UserOption {
     return {
       id: user.id,
       label: this.spaceFacade.formatUserLabel(user),

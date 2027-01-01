@@ -46,6 +46,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   INVALID_MEDIA: $localize`:@@error.INVALID_MEDIA:Ce fichier ne peut pas être importé.`,
   SPACE_ACCESS_FORBIDDEN: $localize`:@@error.SPACE_ACCESS_FORBIDDEN:Tu n’as pas accès à cet espace.`,
   SPACE_MANAGEMENT_FORBIDDEN: $localize`:@@error.SPACE_MANAGEMENT_FORBIDDEN:Tu ne gères pas cet espace.`,
+  SPACE_MEMBER_IS_MANAGER: $localize`:@@error.SPACE_MEMBER_IS_MANAGER:Cette personne est le gestionnaire de l’espace : retire d’abord le gestionnaire.`,
+  USER_EMAIL_ALREADY_USED: $localize`:@@error.USER_EMAIL_ALREADY_USED:Un compte existe déjà avec cette adresse, lié à un autre compte Google. Connecte-toi avec le compte Google d’origine.`,
   SPACE_MEMBER_NOT_IN_SCHOOL: $localize`:@@error.SPACE_MEMBER_NOT_IN_SCHOOL:Cette personne n’est pas membre actif de l’école.`,
   SCHOOL_EMAIL_DOMAIN_NOT_ALLOWED: $localize`:@@error.SCHOOL_EMAIL_DOMAIN_NOT_ALLOWED:Cette adresse n’appartient pas aux domaines autorisés de l’école.`,
   CONVERSATION_NOT_FOUND: $localize`:@@error.CONVERSATION_NOT_FOUND:Conversation introuvable.`,

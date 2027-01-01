@@ -1,9 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { SpaceService } from './space.service';
 import { SchoolFacade } from '../../school/application/school.facade';
-import { UsersService } from '../../users/application/users.service';
-import { UserStatus, type User } from '../../users/domain/models/user.model';
-import { userLabel } from '../../../shared/users/user-summary';
+import { SchoolMembershipFacade } from '../../school/application/school-membership.facade';
+import { userLabel, type UserSummary } from '../../../shared/users/user-summary';
 import type {
   ArchiveSpaceCommand,
   AssignManagerCommand,
@@ -24,7 +23,7 @@ import type {
 export class SpaceFacade {
   private readonly service = inject(SpaceService);
   private readonly schoolFacade = inject(SchoolFacade);
-  private readonly usersService = inject(UsersService);
+  private readonly schoolMembers = inject(SchoolMembershipFacade);
 
   readonly spaces = signal<SpaceListItem[]>([]);
   readonly isLoading = signal(false);
@@ -132,34 +131,22 @@ export class SpaceFacade {
     }
   }
 
-  async listActiveUsersForSchool(schoolId: string): Promise<User[]> {
-    try {
-      const result = await this.usersService.listUsers({
-        page: 1,
-        limit: 100,
-        status: UserStatus.ACTIVE,
-        schoolId,
-      });
-      return [...result.items];
-    } catch (error) {
-      console.error('Erreur lors du chargement des utilisateurs:', error);
-      // Fallback sans filtre école si l'API ne le supporte pas encore
-      try {
-        const result = await this.usersService.listUsers({
-          page: 1,
-          limit: 100,
-          status: UserStatus.ACTIVE,
-        });
-        return [...result.items];
-      } catch {
-        throw error;
-      }
-    }
+  /**
+   * Candidats à la gestion d'un espace : les membres actifs de l'école, comme l'exige l'API.
+   * GET /schools/:id/members est ouvert à l'administrateur d'école et aux gestionnaires,
+   * contrairement à GET /users (super-administrateur seulement).
+   */
+  async listActiveMembersForSchool(schoolId: string): Promise<UserSummary[]> {
+    const page = await this.schoolMembers.listMembers(schoolId, { status: 'ACTIVE', page: 1, limit: 100 });
+    return page.items
+      .filter((member) => member.status === null || member.status === 'ACTIVE')
+      .map((member) => member.user);
   }
 
-  formatUserLabel(user: User): string {
-    const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
-    return fullName ? `${fullName} (${user.email})` : user.email;
+  formatUserLabel(user: UserSummary): string {
+    const name = user.fullName?.trim();
+    if (name && user.email) return `${name} (${user.email})`;
+    return userLabel(user);
   }
 
   async loadAllSpaces(): Promise<void> {

@@ -102,6 +102,7 @@ export class HttpSchoolMembershipRepository implements SchoolMembershipRepositor
   async listMembers(schoolId: string, query: MemberListQuery): Promise<MemberPage> {
     let params = new HttpParams().set('page', query.page).set('limit', query.limit);
     if (query.role) params = params.set('role', query.role);
+    if (query.status) params = params.set('status', query.status);
     const search = query.search?.trim().slice(0, 200);
     if (search) params = params.set('search', search);
     try {

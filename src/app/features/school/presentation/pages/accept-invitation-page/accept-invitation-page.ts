@@ -3,6 +3,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SchoolMembershipFacade } from '../../../application/school-membership.facade';
 import { AppError, errorCodeOf } from '../../../../../core/errors/app-error';
 import { errorMessage } from '../../../../../core/i18n/error-messages';
+import { AuthFacade } from '../../../../auth';
+import { PortalScopeFacade } from '../../../../portal/application/portal-scope.facade';
 
 type State =
   | { kind: 'pending' }
@@ -44,6 +46,8 @@ type State =
 })
 export class AcceptInvitationPage implements OnInit {
   private readonly memberships = inject(SchoolMembershipFacade);
+  private readonly auth = inject(AuthFacade);
+  private readonly portalScope = inject(PortalScopeFacade);
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   readonly state = signal<State>({ kind: 'pending' });
 
@@ -63,6 +67,9 @@ export class AcceptInvitationPage implements OnInit {
     try {
       if (!schoolId || !token) throw new AppError('SCHOOL_INVITATION_INVALID', 400);
       const accepted = await this.memberships.acceptInvitation(schoolId, token);
+      // Une invitation d'administrateur ouvre le portail : recharger le périmètre déjà en mémoire.
+      const user = this.auth.user();
+      if (user) await this.portalScope.load(user.id, true);
       this.state.set({ kind: 'accepted', schoolName: accepted.schoolName });
     } catch (error) {
       this.state.set({ kind: 'failed', message: errorMessage(errorCodeOf(error)) });
