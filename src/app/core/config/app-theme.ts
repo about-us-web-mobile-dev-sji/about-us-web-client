@@ -4983,7 +4983,10 @@ code, pre, kbd { font-family: var(--p-au-font-mono); }
 .au-shell [pSidebarMenuButton].active-link:hover { background: var(--au-active); color: var(--p-text-color); }
 /* Icônes : même taille dépliée et réduite. */
 .au-shell [pSidebarMenuButton] svg { width: 18px; height: 18px; flex: none; color: var(--p-text-muted-color); }
-.au-shell [pSidebarMenuButton].active-link svg { color: var(--p-primary-color); }
+/* Onglets de l'espace d'un gérant : icônes PrimeIcons, au même gabarit que les SVG. */
+.au-shell [pSidebarMenuButton] .au-nav-pi { width: 18px; font-size: 1rem; text-align: center; flex: none; color: var(--p-text-muted-color); }
+.au-shell [pSidebarMenuButton].active-link svg,
+.au-shell [pSidebarMenuButton].active-link .au-nav-pi { color: var(--p-primary-color); }
 .au-collapse { width: 100%; border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 500; color: var(--p-text-muted-color); cursor: pointer; }
 /* Rail (barre réduite) : icônes seules, centrées. */
 .au-shell p-sidebar[data-collapsible='icon'] [pSidebarMenuButton] { justify-content: center; width: 40px; height: 40px; margin-inline: auto; padding: 0; }

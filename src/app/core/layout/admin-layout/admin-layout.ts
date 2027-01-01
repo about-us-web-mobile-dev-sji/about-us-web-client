@@ -15,6 +15,7 @@ import { AuthFacade } from '../../../features/auth';
 import { LOGIN_PATH } from '../../../features/auth/application/auth-navigation';
 import { NotifyService } from '../../notifications/notify.service';
 import { PortalScopeFacade } from '../../../features/portal/application/portal-scope.facade';
+import { SpaceNavStore } from '../space-nav.store';
 
 @Component({
   selector: 'app-admin-layout',
@@ -46,6 +47,8 @@ export class AdminLayout {
     { icon: 'list', label: 'Logs', route: '/s/events', opensSpace: true, superAdminOnly: true },
   ];
   private readonly scope = inject(PortalScopeFacade);
+  /** Onglets de l'espace ouvert par un gérant, affichés dans cette barre. */
+  readonly spaceNav = inject(SpaceNavStore).nav;
   /** Super-administrateur ou administrateur d'au moins une école ; sinon gérant d'espace seulement. */
   readonly schoolAdmin = computed(() => this.auth.isSuperAdmin() || this.scope.administeredSchools().length > 0);
   /** Administrateurs d'école et gestionnaires ne voient que ce qui les concerne. */
@@ -102,7 +105,8 @@ export class AdminLayout {
 
   /**
    * Espace d'une école, journaux d'événements et paramètres du compte : leur propre barre latérale (avec un bouton retour)
-   * remplace la navigation principale, et le contenu occupe toute la largeur.
+   * remplace la navigation principale, et le contenu occupe toute la largeur. L'espace d'un gérant (/s/spaces/…)
+   * garde la barre principale : ses onglets y sont ajoutés (SpaceNavStore).
    */
   readonly flushContent = signal(false);
 
@@ -125,7 +129,6 @@ export class AdminLayout {
   private syncWithUrl(url: string): void {
     this.flushContent.set(
       /^\/s\/schools\/[^/?#]+/.test(url) ||
-        /^\/s\/spaces\/[^/?#]+/.test(url) ||
         /^\/s\/events(\/aggregate\/[^?#]*)?([?#].*)?$/.test(url) ||
         /^\/s\/account(\/|$|[?#])/.test(url),
     );
