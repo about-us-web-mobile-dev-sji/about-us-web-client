@@ -30,13 +30,13 @@ type State =
           <p role="status" class="mb-6" i18n="@@invitation.accepted">
             Bienvenue ! Tu as rejoint « {{ schoolName() }} ».
           </p>
-          <a routerLink="/home" class="text-blue-700 underline" i18n="@@invitation.home">
+          <a routerLink="/s/home" class="text-blue-700 underline" i18n="@@invitation.home">
             Aller à l’accueil
           </a>
         }
         @case ('failed') {
           <p role="alert" class="mb-6">{{ failure() }}</p>
-          <a routerLink="/home" class="text-blue-700 underline" i18n="@@invitation.home">
+          <a routerLink="/s/home" class="text-blue-700 underline" i18n="@@invitation.home">
             Aller à l’accueil
           </a>
         }

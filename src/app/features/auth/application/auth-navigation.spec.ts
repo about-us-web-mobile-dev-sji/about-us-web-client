@@ -12,9 +12,9 @@ describe('postLoginUrl', () => {
   });
 
   it('refuse les adresses externes ou la page de connexion', () => {
-    expect(postLoginUrl('USER', '//evil.example')).toBe('/home');
-    expect(postLoginUrl('USER', 'https://evil.example')).toBe('/home');
-    expect(postLoginUrl('USER', '/login?returnUrl=/s')).toBe('/home');
-    expect(postLoginUrl('USER', null)).toBe('/home');
+    expect(postLoginUrl('USER', '//evil.example')).toBe('/s/home');
+    expect(postLoginUrl('USER', 'https://evil.example')).toBe('/s/home');
+    expect(postLoginUrl('USER', '/login?returnUrl=/s')).toBe('/s/home');
+    expect(postLoginUrl('USER', null)).toBe('/s/home');
   });
 });

@@ -3,9 +3,14 @@ import type { AuthenticatedUser } from '../domain/models/authenticated-user.mode
 
 export const LOGIN_PATH = '/login';
 const ADMIN_AREA = '/s';
+/**
+ * Tout le monde entre par l'accueil du portail : le super-administrateur, les
+ * administrateurs d'école et les gérants y trouvent leur périmètre ; un compte sans
+ * droit sur le portail est envoyé par portalGuard vers la page « accès refusé ».
+ */
 const HOME_BY_ROLE: Record<AuthenticatedUser['globalRole'], string> = {
   SUPER_ADMIN: '/s/home',
-  USER: '/home',
+  USER: '/s/home',
 };
 
 /** Login page URL that brings the user back to the current page afterwards. */

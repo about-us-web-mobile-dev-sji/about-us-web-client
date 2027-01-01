@@ -101,7 +101,8 @@ describe('Protected application routes', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/');
     expect(initialize).toHaveBeenCalled();
-    expect(TestBed.inject(Router).url).toBe('/home');
+    // Plus de page d'accueil des sessions : sans droit sur le portail, la page « accès refusé ».
+    expect(TestBed.inject(Router).url).toBe('/forbidden');
   });
   it('keeps the layout while navigating to the account settings and toggles the sidebar', async () => {
     currentUser.set({ ...user, globalRole: 'SUPER_ADMIN' });

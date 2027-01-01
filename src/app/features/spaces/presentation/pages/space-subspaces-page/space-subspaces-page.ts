@@ -8,7 +8,11 @@ import { SpaceWorkspace } from '../space-workspace/space-workspace';
   imports: [SchoolSpacesChart],
   template: `
     @if (workspace.spaceSchoolId(); as schoolId) {
-      <app-school-spaces-chart [schoolId]="schoolId" [schoolName]="workspace.space()?.name ?? ''" [rootSpaceId]="workspace.spaceId()" />
+      <app-school-spaces-chart
+        [schoolId]="schoolId"
+        [schoolName]="workspace.space()?.name ?? ''"
+        [rootSpaceId]="workspace.spaceId()"
+      />
     }
   `,
 })

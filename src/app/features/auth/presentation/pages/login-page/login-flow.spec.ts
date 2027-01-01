@@ -52,11 +52,16 @@ describe('Login with the real store and router', () => {
       const login = page.handleSubmit({ email: response.user.email, password: 'password' });
       await Promise.resolve();
       http.expectOne('/api/auth/web/login/email').flush(response);
+      // Un USER passe par l'accueil du portail, qui lit son périmètre (ici vide).
+      for (let i = 0; i < 20 && role === 'USER'; i++) {
+        await new Promise((resolve) => setTimeout(resolve));
+        http.match('/api/spaces/managed').forEach((request) => request.flush([]));
+      }
       await login;
 
       expect(store.session()).toEqual(response);
       expect(store.isSuperAdmin()).toBe(role === 'SUPER_ADMIN');
-      expect(TestBed.inject(Router).url).toBe(role === 'SUPER_ADMIN' ? '/s/home' : '/home');
+      expect(TestBed.inject(Router).url).toBe(role === 'SUPER_ADMIN' ? '/s/home' : '/forbidden');
       http.expectNone('/api/auth/web/refresh');
     });
   }

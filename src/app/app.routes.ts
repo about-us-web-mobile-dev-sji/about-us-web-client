@@ -4,13 +4,13 @@ import { LoginPage, ForbiddenPage, AuthCallbackPage, authGuard } from './feature
 import { AcceptInvitationPage } from './features/school/presentation/pages/accept-invitation-page/accept-invitation-page';
 import { PortalHome } from './features/portal/presentation/pages/portal-home/portal-home';
 import { portalGuard, schoolAdminGuard } from './features/portal/presentation/guards/portal.guard';
-import { HomePage } from './features/dashboard/presentation/pages/home-page/home-page';
 
 export const routes: Routes = [
   { path: 'login', component: LoginPage },
   { path: 'auth/callback', component: AuthCallbackPage },
   { path: 'invitations/accept', component: AcceptInvitationPage, canActivate: [authGuard()] },
-  { path: 'home', component: HomePage, canActivate: [authGuard()] },
+  // L'ancienne page d'accueil (sessions) n'existe plus : chacun entre par le portail.
+  { path: 'home', pathMatch: 'full', redirectTo: '/s/home' },
   {
     path: 's',
     component: AdminLayout,
@@ -90,5 +90,5 @@ export const routes: Routes = [
     ],
   },
   { path: 'forbidden', component: ForbiddenPage },
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  { path: '', pathMatch: 'full', redirectTo: '/s/home' },
 ];

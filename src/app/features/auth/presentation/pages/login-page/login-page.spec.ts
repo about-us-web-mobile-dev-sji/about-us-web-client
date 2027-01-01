@@ -49,12 +49,12 @@ describe('LoginPage', () => {
     expect(component).toBeTruthy();
   });
   for (const [admin, requested, expected] of [
-    [false, null, '/home'],
+    [false, null, '/s/home'],
     [true, null, '/s/home'],
     [true, '/home', '/s/home'],
     [true, '/s/home', '/s/home'],
-    [false, '/s/home', '/home'],
-    [false, 'https://example.com', '/home'],
+    [false, '/s/home', '/s/home'],
+    [false, 'https://example.com', '/s/home'],
     [true, '/login', '/s/home'],
   ] as const) {
     it(`redirects admin=${admin}, returnUrl=${requested} to ${expected}`, async () => {

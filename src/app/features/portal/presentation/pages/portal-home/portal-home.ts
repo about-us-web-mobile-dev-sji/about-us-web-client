@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TagModule } from 'primeng/tag';
 import { AuthFacade } from '../../../../auth';
 import { SuperAdminDashboard } from '../../../../dashboard/presentation/pages/super-admin-dashboard/super-admin-dashboard';
@@ -83,8 +83,16 @@ export class PortalHome implements OnInit {
   readonly auth = inject(AuthFacade);
   readonly scope = inject(PortalScopeFacade);
 
-  ngOnInit(): void {
+  private readonly router = inject(Router);
+
+  /** Un gérant d'un seul espace, sans école administrée, arrive directement dans son espace. */
+  async ngOnInit(): Promise<void> {
     const user = this.auth.user();
-    if (user && !this.auth.isSuperAdmin()) void this.scope.load(user.id);
+    if (!user || this.auth.isSuperAdmin()) return;
+    await this.scope.load(user.id);
+    const spaces = this.scope.managedSpaces();
+    if (spaces.length === 1 && spaces[0].kind !== 'SCHOOL_ROOT') {
+      await this.router.navigate(['/s/spaces', spaces[0].id], { replaceUrl: true });
+    }
   }
 }

@@ -21,22 +21,39 @@ import type { Space } from '../../../domain/models/space.model';
  */
 @Component({
   selector: 'app-space-workspace',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, BreadcrumbModule, ButtonDirective, ButtonIcon, ButtonLabel],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    BreadcrumbModule,
+    ButtonDirective,
+    ButtonIcon,
+    ButtonLabel,
+  ],
   host: { class: 'flex min-h-0 flex-1' },
   template: `
     <div class="au-space-layout">
       <aside class="au-subnav au-space-nav" aria-label="Navigation de l'espace">
-        <a pButton [routerLink]="back().link" [text]="true" severity="secondary" class="mb-2 self-start">
-          <i pButtonIcon class="pi pi-arrow-left"></i>
-          <span pButtonLabel>{{ back().label }}</span>
-        </a>
+        @if (back(); as back) {
+          <a pButton [routerLink]="back.link" [text]="true" severity="secondary" class="mb-2 self-start">
+            <i pButtonIcon class="pi pi-arrow-left"></i>
+            <span pButtonLabel>{{ back.label }}</span>
+          </a>
+        }
         <div class="au-space-id">
           <i class="pi pi-sitemap" aria-hidden="true"></i>
-          <span class="au-space-name" [title]="space()?.name ?? ''">{{ space()?.name ?? '…' }}</span>
+          <span class="au-space-name" [title]="space()?.name ?? ''">{{
+            space()?.name ?? '…'
+          }}</span>
         </div>
         <nav class="grid gap-0.5">
           @for (tab of tabs(); track tab.path) {
-            <a class="au-subnav-tab" [routerLink]="tab.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+            <a
+              class="au-subnav-tab"
+              [routerLink]="tab.path"
+              routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
+            >
               <i [class]="tab.icon" aria-hidden="true"></i>
               <span>{{ tab.label }}</span>
             </a>
@@ -61,8 +78,12 @@ export class SpaceWorkspace {
   private readonly facade = inject(SpaceFacade);
   private readonly scope = inject(PortalScopeFacade);
 
-  readonly schoolId = toSignal(this.route.paramMap.pipe(map((p) => p.get('schoolId') ?? '')), { initialValue: '' });
-  readonly spaceId = toSignal(this.route.paramMap.pipe(map((p) => p.get('spaceId') ?? '')), { initialValue: '' });
+  readonly schoolId = toSignal(this.route.paramMap.pipe(map((p) => p.get('schoolId') ?? '')), {
+    initialValue: '',
+  });
+  readonly spaceId = toSignal(this.route.paramMap.pipe(map((p) => p.get('spaceId') ?? '')), {
+    initialValue: '',
+  });
   /** Ouvert depuis le portail d'un gérant (/s/spaces/:spaceId), et non depuis l'organigramme d'une école. */
   readonly managerView = computed(() => !this.schoolId());
 
@@ -80,29 +101,46 @@ export class SpaceWorkspace {
     return start > 0 ? path.slice(start) : path;
   });
 
-  readonly crumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/s/home', ariaLabel: 'Accueil' };
+  readonly crumbHome: MenuItem = {
+    icon: 'pi pi-home',
+    routerLink: '/s/home',
+    ariaLabel: 'Accueil',
+  };
   readonly crumbs = computed<MenuItem[]>(() =>
     this.visiblePath().map((space) =>
-      space.id === this.spaceId() ? { label: space.name } : { label: space.name, routerLink: ['/s/spaces', space.id] },
+      space.id === this.spaceId()
+        ? { label: space.name }
+        : { label: space.name, routerLink: ['/s/spaces', space.id] },
     ),
   );
 
   readonly back = computed(() => {
-    if (!this.managerView()) return { label: 'Organigramme', link: ['/s/schools', this.schoolId()] };
+    if (!this.managerView())
+      return { label: 'Organigramme', link: ['/s/schools', this.schoolId()] };
     const visible = this.visiblePath();
     const parent = visible.length > 1 ? visible[visible.length - 2] : null;
-    return parent
-      ? { label: parent.name, link: ['/s/spaces', parent.id, 'subspaces'] }
-      : { label: 'Accueil', link: ['/s/home'] };
+    if (parent) return { label: parent.name, link: ['/s/spaces', parent.id, 'subspaces'] };
+    // Un gérant d'un seul espace arrive directement ici : l'accueil le ramènerait sur cette page.
+    return this.scope.managedSpaces().length > 1 ? { label: 'Accueil', link: ['/s/home'] } : null;
   });
 
   readonly tabs = computed(() => {
     const manager = this.managerView();
-    const base = (manager ? ['/s/spaces', this.spaceId()] : ['/s/schools', this.schoolId(), 'spaces', this.spaceId()]).join('/');
+    const base = (
+      manager
+        ? ['/s/spaces', this.spaceId()]
+        : ['/s/schools', this.schoolId(), 'spaces', this.spaceId()]
+    ).join('/');
     return [
-      ...(manager ? [{ label: 'Sous-espaces', icon: 'pi pi-sitemap', path: `${base}/subspaces` }] : []),
+      ...(manager
+        ? [{ label: 'Sous-espaces', icon: 'pi pi-sitemap', path: `${base}/subspaces` }]
+        : []),
       { label: 'Ressources', icon: 'pi pi-folder', path: `${base}/resources` },
-      { label: this.space()?.memberDesignation?.plural || 'Membres', icon: 'pi pi-users', path: `${base}/members` },
+      {
+        label: this.space()?.memberDesignation?.plural || 'Membres',
+        icon: 'pi pi-users',
+        path: `${base}/members`,
+      },
     ];
   });
 
