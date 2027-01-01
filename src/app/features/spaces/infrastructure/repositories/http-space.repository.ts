@@ -37,6 +37,15 @@ export class HttpSpaceRepository implements SpaceRepository {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
 
+  async getPathToRoot(spaceId: string): Promise<Space[]> {
+    const dtos = await firstValueFrom(
+      this.http.get<SpaceResponseDto[]>(`${this.baseUrl}/spaces/${encodeURIComponent(spaceId)}/path`, {
+        withCredentials: true,
+      }),
+    );
+    return dtos.map(mapSpaceResponse);
+  }
+
   async getSchoolTree(schoolId: string): Promise<Space[]> {
     const dtos = await firstValueFrom(
       this.http.get<SpaceResponseDto[]>(`${this.baseUrl}/spaces/school/${schoolId}/tree`, {

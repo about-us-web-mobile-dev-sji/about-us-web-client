@@ -7,10 +7,8 @@ import {
   viewChild,
   ElementRef,
 } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -25,29 +23,12 @@ import { DatePipe } from '@angular/common';
 import { MediaFacade } from '../../../application/media.facade';
 import { MediaVersions } from '../../../domain/models/media-version.model';
 import { TooltipModule } from 'primeng/tooltip';
-import { API_BASE_URL } from '../../../../../core/config/api.config';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { AppModal } from '../../../../../shared/components/modal/modal';
-import { convertImageToWebp } from '../../../application/convert-image-to-webp';
+import type { IndexingState, InheritedMedia, MediaCategorie, MediaItem } from '../../../domain/models/media.model';
 
-type MediaCategorie = 'photo' | 'document' | 'pdf';
 type MediaSource = 'web' | 'local';
-
-/** État de traitement renvoyé par le backend (cahier des charges §3.1). */
-type IndexingState = 'pending' | 'processing' | 'indexed' | 'failed' | 'deleted' | 'unknown';
-
-type RessourceItem = {
-  id: string;
-  nom: string;
-  url: string;
-  taille: number;
-  typeFichier: string;
-  categorie: MediaCategorie;
-  createdAt: string;
-  espaceId: string;
-  version?: string;
-  indexing?: { status: IndexingState; error?: string | null };
-};
+type RessourceItem = MediaItem;
 
 const INDEXING_LABELS: Record<IndexingState, { label: string; severity: 'success' | 'info' | 'warn' | 'danger' | 'secondary' }> = {
   pending: { label: 'En attente', severity: 'secondary' },
@@ -196,6 +177,43 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
           </p-table>
         }
       </p-card>
+
+      @for (group of inherited(); track group.spaceId) {
+        <section class="grid gap-3" [attr.aria-label]="'Documents hérités de ' + group.spaceName">
+          <header>
+            <h2 class="m-0 text-base font-semibold">Hérités de « {{ group.spaceName }} »</h2>
+            <p class="m-0 mt-1 text-sm text-muted-color">Espace parent : ses documents sont lisibles ici, et gérés depuis cet espace.</p>
+          </header>
+          <p-card class="au-flush">
+            <p-table [value]="group.items" [tableStyle]="{ 'min-width': '36rem' }">
+              <ng-template #header>
+                <tr>
+                  <th>Nom</th>
+                  <th>Type</th>
+                  <th>Taille</th>
+                  <th>Version</th>
+                  <th>État</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-item>
+                <tr>
+                  <td>
+                    <a class="text-primary font-medium" [href]="item.url" target="_blank" rel="noopener noreferrer">
+                      {{ item.nom }}
+                    </a>
+                  </td>
+                  <td class="text-muted-color">{{ labelCategorie(item.categorie) }}</td>
+                  <td class="au-num text-muted-color">{{ formatSize(item.taille) }}</td>
+                  <td class="au-num text-muted-color">v{{ item.version || '1' }}</td>
+                  <td>
+                    <p-tag [value]="indexingLabel(item).label" [severity]="indexingLabel(item).severity" />
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </p-card>
+        </section>
+      }
     </div>
 
     <!-- Hors du flux de .au-page (charte § 6) : champ de fichier et modals. -->
@@ -397,8 +415,6 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
 })
 export class SpaceResourcesPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly http = inject(HttpClient);
-  private readonly baseUrl = inject(API_BASE_URL);
   private readonly notify = inject(NotifyService);
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -430,6 +446,8 @@ export class SpaceResourcesPage implements OnInit {
   readonly uploading = signal(false);
   readonly loading = signal(false);
   readonly items = signal<RessourceItem[]>([]);
+  /** Documents des espaces parents, en lecture seule. */
+  readonly inherited = signal<InheritedMedia[]>([]);
   readonly search = signal('');
   readonly addDialogOpen = signal(false);
   readonly selectedFile = signal<File | null>(null);
@@ -494,19 +512,18 @@ export class SpaceResourcesPage implements OnInit {
   async load(): Promise<void> {
     if (!this.spaceId) return;
     this.loading.set(true);
+    const term = this.search().trim();
     try {
-      let params = new HttpParams().set('espaceId', this.spaceId);
-      const term = this.search().trim();
-      if (term) params = params.set('search', term);
-      const result = await firstValueFrom(
-        this.http.get<{ items: RessourceItem[] }>(`${this.baseUrl}/mediatheque`, {
-          params,
-        }),
-      );
-      this.items.set(result.items ?? []);
+      const [own, inherited] = await Promise.all([
+        this.media.list(this.spaceId, term),
+        this.media.listInherited(this.spaceId, term).catch(() => []),
+      ]);
+      this.items.set(own);
+      this.inherited.set(inherited);
     } catch (error) {
       this.notify.fromError(error, 'Impossible de charger les ressources');
       this.items.set([]);
+      this.inherited.set([]);
     } finally {
       this.loading.set(false);
     }
@@ -536,20 +553,7 @@ export class SpaceResourcesPage implements OnInit {
 
     this.uploading.set(true);
     try {
-      if (this.categorieDraft === 'photo') {
-        const remote = await this.fetchRemoteImage(sourceUrl);
-        const webp = await convertImageToWebp(remote, remote.name || 'image.webp');
-        await this.postLocalFile(nom, webp);
-      } else {
-        await firstValueFrom(
-          this.http.post(`${this.baseUrl}/mediatheque/import-url`, {
-            nom,
-            categorie: this.categorieDraft,
-            sourceUrl,
-            espaceId: this.spaceId,
-          }),
-        );
-      }
+      await this.media.addFromUrl(this.spaceId, nom, this.categorieDraft, sourceUrl);
       this.notify.success('Média importé');
       this.closeAddModal();
       await this.load();
@@ -569,11 +573,7 @@ export class SpaceResourcesPage implements OnInit {
 
     this.uploading.set(true);
     try {
-      const toUpload =
-        this.categorieDraft === 'photo'
-          ? await convertImageToWebp(file, file.name)
-          : file;
-      await this.postLocalFile(nom, toUpload);
+      await this.media.addLocal(this.spaceId, nom, this.categorieDraft, file);
       this.notify.success('Média ajouté', nom);
       this.closeAddModal();
       await this.load();
@@ -590,53 +590,6 @@ export class SpaceResourcesPage implements OnInit {
       return;
     }
     this.notify.fromError(error, summary);
-  }
-
-  private async postLocalFile(nom: string, file: File): Promise<void> {
-    const contentBase64 = await this.readFileAsBase64(file);
-    await firstValueFrom(
-      this.http.post(`${this.baseUrl}/mediatheque/import-local`, {
-        nom,
-        categorie: this.categorieDraft,
-        fileName: file.name,
-        mimeType: file.type || 'application/octet-stream',
-        contentBase64,
-        espaceId: this.spaceId,
-      }),
-    );
-  }
-
-  private async fetchRemoteImage(sourceUrl: string): Promise<File> {
-    let response: Response;
-    try {
-      response = await fetch(sourceUrl, { mode: 'cors', redirect: 'follow' });
-    } catch {
-      throw new Error(
-        "Impossible de télécharger l'image (CORS). Importez-la depuis un dossier local.",
-      );
-    }
-    if (!response.ok) {
-      throw new Error(`Téléchargement impossible (HTTP ${response.status})`);
-    }
-    const blob = await response.blob();
-    if (!blob.type.startsWith('image/')) {
-      throw new Error("L'URL ne pointe pas vers une image");
-    }
-    const pathName = new URL(sourceUrl).pathname.split('/').pop() || 'image';
-    return new File([blob], pathName, { type: blob.type });
-  }
-
-  private readFileAsBase64(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result ?? '');
-        const base64 = result.includes(',') ? result.split(',')[1]! : result;
-        resolve(base64);
-      };
-      reader.onerror = () => reject(reader.error ?? new Error('Lecture fichier impossible'));
-      reader.readAsDataURL(file);
-    });
   }
 
   /** OCR, découpage et indexation sont regroupés dans « En traitement ». */

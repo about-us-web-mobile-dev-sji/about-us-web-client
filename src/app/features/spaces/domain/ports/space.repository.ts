@@ -16,6 +16,8 @@ import type {
 
 export interface SpaceRepository {
   getSchoolTree(schoolId: string): Promise<Space[]>;
+  /** L'espace et ses ancêtres jusqu'à la racine de l'école. */
+  getPathToRoot(spaceId: string): Promise<Space[]>;
   ensureSchoolRoot(command: EnsureSchoolRootCommand): Promise<EnsureSchoolRootResult>;
   createSpace(command: CreateSpaceCommand): Promise<Space>;
   getEffectiveManagers(spaceId: string): Promise<SpaceEffectiveManagers>;
