@@ -42,6 +42,16 @@ export class SpaceFacade {
     }
   }
 
+  /** L'espace et ses ancêtres, de la racine de l'école jusqu'à lui. */
+  async getPathFromRoot(spaceId: string): Promise<Space[]> {
+    return [...(await this.service.getPathToRoot(spaceId))].sort((a, b) => a.depth - b.depth);
+  }
+
+  /** Sous-arbre d'un espace géré : le gérant ne voit pas les espaces au-dessus du sien. */
+  getSubtree(spaceId: string): Promise<Space[]> {
+    return this.service.getSubtree(spaceId);
+  }
+
   async ensureSchoolRoot(command: EnsureSchoolRootCommand): Promise<EnsureSchoolRootResult> {
     try {
       return await this.service.ensureSchoolRoot(command);

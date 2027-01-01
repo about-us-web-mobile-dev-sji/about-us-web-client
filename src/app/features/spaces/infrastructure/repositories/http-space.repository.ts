@@ -55,6 +55,15 @@ export class HttpSpaceRepository implements SpaceRepository {
     return dtos.map(mapSpaceResponse);
   }
 
+  async getSubtree(spaceId: string): Promise<Space[]> {
+    const dtos = await firstValueFrom(
+      this.http.get<SpaceResponseDto[]>(`${this.baseUrl}/spaces/${encodeURIComponent(spaceId)}/subtree`, {
+        withCredentials: true,
+      }),
+    );
+    return dtos.map(mapSpaceResponse);
+  }
+
   async ensureSchoolRoot(command: EnsureSchoolRootCommand): Promise<EnsureSchoolRootResult> {
     const dto = await firstValueFrom(
       this.http.post<EnsureSchoolRootResponseDto>(`${this.baseUrl}/spaces/ensure-root`, command, {

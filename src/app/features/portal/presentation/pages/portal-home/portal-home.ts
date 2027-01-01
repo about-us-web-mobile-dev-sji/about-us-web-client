@@ -17,10 +17,18 @@ import { PortalScopeFacade } from '../../../application/portal-scope.facade';
       <div class="au-page w-full">
         <header class="au-page-head">
           <div>
-            <h1 i18n="@@portal-home-title" class="au-page-title">Mon périmètre</h1>
-            <p i18n="@@portal-home-description" class="m-0 mt-1 text-sm text-muted-color">
-              Les écoles que vous administrez et les espaces que vous gérez.
-            </p>
+            @if (scope.administeredSchools().length > 0) {
+              <h1 i18n="@@portal-home-title" class="au-page-title">Mon périmètre</h1>
+              <p i18n="@@portal-home-description" class="m-0 mt-1 text-sm text-muted-color">
+                Les écoles que vous administrez et les espaces que vous gérez.
+              </p>
+            } @else {
+              <!-- Gérant d'espace : ni école ni arborescence au-dessus, seulement ses espaces. -->
+              <h1 i18n="@@portal-home-manager-title" class="au-page-title">Mes espaces</h1>
+              <p i18n="@@portal-home-manager-description" class="m-0 mt-1 text-sm text-muted-color">
+                Les espaces que vous gérez, avec leurs sous-espaces, leurs ressources et leurs membres.
+              </p>
+            }
           </div>
         </header>
 
@@ -52,14 +60,14 @@ import { PortalScopeFacade } from '../../../application/portal-scope.facade';
             <ul class="au-school-grid" aria-labelledby="portal-spaces">
               @for (space of scope.managedStandardSpaces(); track space.id) {
                 <li>
-                  <a class="au-school-card" [routerLink]="['/s/schools', space.schoolId, 'spaces', space.id]" [attr.aria-label]="'Ouvrir ' + space.name">
+                  <a class="au-school-card" [routerLink]="['/s/spaces', space.id]" [attr.aria-label]="'Ouvrir ' + space.name">
                     <div class="au-school-card-top">
                       <span class="au-school-logo is-initial" aria-hidden="true"><i class="pi pi-sitemap"></i></span>
                       <p-tag i18n-value="@@portal-home-manager-tag" value="Gestionnaire" severity="secondary" />
                     </div>
                     <div class="min-w-0">
                       <h3 class="au-school-name">{{ space.name }}</h3>
-                      <p class="au-school-site">{{ space.description || 'Ressources et membres' }}</p>
+                      <p class="au-school-site">{{ space.description || 'Sous-espaces, ressources et membres' }}</p>
                     </div>
                   </a>
                 </li>

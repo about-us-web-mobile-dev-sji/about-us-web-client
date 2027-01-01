@@ -19,6 +19,8 @@
     </div>
   } @else if (errorMessage()) {
     <p-message severity="error" class="m-5 block">{{ errorMessage() }}</p-message>
+  } @else if (orgChartNodes().length === 0 && rootSpaceId()) {
+    <p i18n="@@spaces-managed-empty" class="m-0 py-8 text-center text-muted-color">Cet espace n'est plus disponible.</p>
   } @else if (orgChartNodes().length === 0) {
     <div class="grid justify-items-center gap-4 py-8">
       <p i18n="@@spaces-empty" class="m-0 text-muted-color">Aucun espace n'est configuré pour cette école.</p>

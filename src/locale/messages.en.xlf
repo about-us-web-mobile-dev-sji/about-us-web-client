@@ -569,6 +569,10 @@
         <source>Aucun espace n'est configuré pour cette école.</source>
         <target>No spaces are configured for this school.</target>
       </trans-unit>
+      <trans-unit id="spaces-managed-empty" datatype="html">
+        <source>Cet espace n'est plus disponible.</source>
+        <target>This space is no longer available.</target>
+      </trans-unit>
       <trans-unit id="spaces-ensure-root" datatype="html">
         <source>Initialiser l'espace racine</source>
         <target>Initialize root space</target>
@@ -1046,6 +1050,14 @@
       <trans-unit id="portal-home-description" datatype="html">
         <source> Les écoles que vous administrez et les espaces que vous gérez. </source>
         <target> The schools you administer and the spaces you manage. </target>
+      </trans-unit>
+      <trans-unit id="portal-home-manager-title" datatype="html">
+        <source>Mes espaces</source>
+        <target>My spaces</target>
+      </trans-unit>
+      <trans-unit id="portal-home-manager-description" datatype="html">
+        <source> Les espaces que vous gérez, avec leurs sous-espaces, leurs ressources et leurs membres. </source>
+        <target> The spaces you manage, with their sub-spaces, resources and members. </target>
       </trans-unit>
       <trans-unit id="portal-home-schools" datatype="html">
         <source>Écoles administrées</source>

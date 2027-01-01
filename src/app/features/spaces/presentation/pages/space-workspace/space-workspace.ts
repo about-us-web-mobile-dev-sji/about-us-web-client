@@ -1,25 +1,34 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '../../../../../core/rxjs-interop';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
+import { MenuItem } from 'primeng/api';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
 import { SpaceFacade } from '../../../application/space.facade';
+import { PortalScopeFacade } from '../../../../portal/application/portal-scope.facade';
 import type { Space } from '../../../domain/models/space.model';
 
 /**
- * Espace ouvert depuis l'organigramme : une seconde barre latérale, collée à celle de l'école,
- * avec le retour à l'organigramme et un onglet par sujet (Ressources, Membres).
+ * Un espace et ses onglets (Ressources, Membres), dans une seconde barre latérale.
+ *
+ * Deux entrées :
+ * - depuis l'organigramme d'une école (/s/schools/:schoolId/spaces/:spaceId), pour
+ *   son administrateur : la barre se colle à celle de l'école ;
+ * - depuis le portail d'un gérant (/s/spaces/:spaceId) : tout part de l'espace qu'il
+ *   gère. Ni l'école ni les espaces au-dessus ne sont affichés ; un onglet
+ *   « Sous-espaces » montre l'organigramme à partir de cet espace.
  */
 @Component({
   selector: 'app-space-workspace',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ButtonDirective, ButtonIcon, ButtonLabel],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, BreadcrumbModule, ButtonDirective, ButtonIcon, ButtonLabel],
   host: { class: 'flex min-h-0 flex-1' },
   template: `
     <div class="au-space-layout">
       <aside class="au-subnav au-space-nav" aria-label="Navigation de l'espace">
-        <a pButton [routerLink]="['/s/schools', schoolId()]" [text]="true" severity="secondary" class="mb-2 self-start">
+        <a pButton [routerLink]="back().link" [text]="true" severity="secondary" class="mb-2 self-start">
           <i pButtonIcon class="pi pi-arrow-left"></i>
-          <span pButtonLabel>Organigramme</span>
+          <span pButtonLabel>{{ back().label }}</span>
         </a>
         <div class="au-space-id">
           <i class="pi pi-sitemap" aria-hidden="true"></i>
@@ -35,7 +44,10 @@ import type { Space } from '../../../domain/models/space.model';
         </nav>
       </aside>
       <section class="au-scroll-thin min-w-0 overflow-y-auto px-[clamp(1rem,3vw,2rem)] py-8">
-        <div class="mx-auto max-w-[1110px]">
+        <div class="mx-auto grid max-w-[1110px] gap-4">
+          @if (managerView()) {
+            <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
+          }
           @for (id of [spaceId()]; track id) {
             <router-outlet />
           }
@@ -44,28 +56,68 @@ import type { Space } from '../../../domain/models/space.model';
     </div>
   `,
 })
-export class SpaceWorkspace implements OnInit {
+export class SpaceWorkspace {
   private readonly route = inject(ActivatedRoute);
   private readonly facade = inject(SpaceFacade);
+  private readonly scope = inject(PortalScopeFacade);
 
   readonly schoolId = toSignal(this.route.paramMap.pipe(map((p) => p.get('schoolId') ?? '')), { initialValue: '' });
   readonly spaceId = toSignal(this.route.paramMap.pipe(map((p) => p.get('spaceId') ?? '')), { initialValue: '' });
-  readonly spaces = signal<Space[]>([]);
-  readonly space = computed(() => this.spaces().find((space) => space.id === this.spaceId()) ?? null);
+  /** Ouvert depuis le portail d'un gérant (/s/spaces/:spaceId), et non depuis l'organigramme d'une école. */
+  readonly managerView = computed(() => !this.schoolId());
+
+  /** L'espace et ses ancêtres, de la racine à lui. */
+  private readonly path = signal<Space[]>([]);
+  readonly space = computed(() => this.path().find((space) => space.id === this.spaceId()) ?? null);
+  /** École de l'espace ouvert : connue une fois l'espace chargé quand l'adresse ne la porte pas. */
+  readonly spaceSchoolId = computed(() => this.schoolId() || this.space()?.schoolId || '');
+
+  /** Le chemin montré à un gérant commence à l'espace qu'il gère : les ancêtres au-dessus sont retirés. */
+  readonly visiblePath = computed(() => {
+    const path = this.path();
+    const managed = new Set(this.scope.managedSpaces().map((space) => space.id));
+    const start = path.findIndex((space) => managed.has(space.id));
+    return start > 0 ? path.slice(start) : path;
+  });
+
+  readonly crumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/s/home', ariaLabel: 'Accueil' };
+  readonly crumbs = computed<MenuItem[]>(() =>
+    this.visiblePath().map((space) =>
+      space.id === this.spaceId() ? { label: space.name } : { label: space.name, routerLink: ['/s/spaces', space.id] },
+    ),
+  );
+
+  readonly back = computed(() => {
+    if (!this.managerView()) return { label: 'Organigramme', link: ['/s/schools', this.schoolId()] };
+    const visible = this.visiblePath();
+    const parent = visible.length > 1 ? visible[visible.length - 2] : null;
+    return parent
+      ? { label: parent.name, link: ['/s/spaces', parent.id, 'subspaces'] }
+      : { label: 'Accueil', link: ['/s/home'] };
+  });
 
   readonly tabs = computed(() => {
-    const base = ['/s/schools', this.schoolId(), 'spaces', this.spaceId()].join('/');
+    const manager = this.managerView();
+    const base = (manager ? ['/s/spaces', this.spaceId()] : ['/s/schools', this.schoolId(), 'spaces', this.spaceId()]).join('/');
     return [
+      ...(manager ? [{ label: 'Sous-espaces', icon: 'pi pi-sitemap', path: `${base}/subspaces` }] : []),
       { label: 'Ressources', icon: 'pi pi-folder', path: `${base}/resources` },
       { label: this.space()?.memberDesignation?.plural || 'Membres', icon: 'pi pi-users', path: `${base}/members` },
     ];
   });
 
-  async ngOnInit(): Promise<void> {
+  /** Recharge quand on passe d'un espace à un autre (fil d'Ariane, sous-espaces) : le composant est réutilisé. */
+  private readonly loadPath = effect(() => {
+    const spaceId = this.spaceId();
+    if (spaceId) void this.load(spaceId);
+  });
+
+  private async load(spaceId: string): Promise<void> {
     try {
-      this.spaces.set(await this.facade.getSchoolTree(this.schoolId()));
+      const path = await this.facade.getPathFromRoot(spaceId);
+      if (spaceId === this.spaceId()) this.path.set(path);
     } catch {
-      this.spaces.set([]);
+      if (spaceId === this.spaceId()) this.path.set([]);
     }
   }
 }

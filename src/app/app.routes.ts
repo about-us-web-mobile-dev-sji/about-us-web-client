@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 import { LoginPage, ForbiddenPage, AuthCallbackPage, authGuard } from './features/auth';
 import { AcceptInvitationPage } from './features/school/presentation/pages/accept-invitation-page/accept-invitation-page';
 import { PortalHome } from './features/portal/presentation/pages/portal-home/portal-home';
-import { portalGuard } from './features/portal/presentation/guards/portal.guard';
+import { portalGuard, schoolAdminGuard } from './features/portal/presentation/guards/portal.guard';
 import { HomePage } from './features/dashboard/presentation/pages/home-page/home-page';
 
 export const routes: Routes = [
@@ -34,10 +34,12 @@ export const routes: Routes = [
       { path: 'search', loadComponent: () => import('./features/search/presentation/pages/search-page/search-page').then((m) => m.SearchPage) },
       { path: 'reports', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/reports/presentation/pages/reported-answers-page/reported-answers-page').then((m) => m.ReportedAnswersPage) },
       { path: 'users', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/users/presentation/pages/users-page/users-page').then((m) => m.UsersPage) },
-      { path: 'schools', loadComponent: () => import('./features/school/presentation/pages/schools-list-page/schools-list-page').then((m) => m.SchoolsListPage) },
+      { path: 'schools', canActivate: [schoolAdminGuard()], loadComponent: () => import('./features/school/presentation/pages/schools-list-page/schools-list-page').then((m) => m.SchoolsListPage) },
       {
         // Espace d'une école : seconde barre latérale + un onglet par sujet (voir DESIGN.md).
         path: 'schools/:schoolId',
+        // Réservé aux administrateurs de l'école : un gérant passe par /s/spaces/:spaceId.
+        canActivate: [schoolAdminGuard()],
         loadComponent: () => import('./features/school/presentation/pages/school-workspace/school-workspace').then((m) => m.SchoolWorkspace),
         children: [
           // Les espaces sont l'onglet principal d'une école.
@@ -67,6 +69,18 @@ export const routes: Routes = [
           { path: 'replace-admin', pathMatch: 'full', redirectTo: 'settings' },
           // La modification se fait en place dans les Paramètres.
           { path: 'edit', pathMatch: 'full', redirectTo: 'settings' },
+        ],
+      },
+      {
+        // Espace géré, ouvert depuis le portail d'un gérant : tout part de cet espace,
+        // sans l'école ni les espaces au-dessus (l'API refuse l'arbre de l'école au gérant).
+        path: 'spaces/:spaceId',
+        loadComponent: () => import('./features/spaces/presentation/pages/space-workspace/space-workspace').then((m) => m.SpaceWorkspace),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'subspaces' },
+          { path: 'subspaces', loadComponent: () => import('./features/spaces/presentation/pages/space-subspaces-page/space-subspaces-page').then((m) => m.SpaceSubspacesPage) },
+          { path: 'resources', loadComponent: () => import('./features/spaces/presentation/pages/space-resources-page/space-resources-page').then((m) => m.SpaceResourcesPage) },
+          { path: 'members', loadComponent: () => import('./features/spaces/presentation/pages/space-members-page/space-members-page').then((m) => m.SpaceMembersPage) },
         ],
       },
       { path: 'events', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/event-logs/presentation/pages/event-logs-page/event-logs-page').then((m) => m.EventLogsPage) },
