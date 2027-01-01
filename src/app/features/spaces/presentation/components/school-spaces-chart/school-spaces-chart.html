@@ -243,6 +243,20 @@
           ></textarea>
         </label>
         <label class="flex flex-col gap-1.5 text-sm font-medium">
+          <span i18n="@@spaces-create-language">Langue des documents</span>
+          <p-select
+            [options]="languageOptions"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="newSpaceLanguage()"
+            (ngModelChange)="newSpaceLanguage.set($event)"
+            [showClear]="true"
+            placeholder="Comme l'espace parent"
+            i18n-placeholder="@@spaces-create-language-inherit"
+            appendTo="body"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5 text-sm font-medium">
           <span i18n="@@spaces-create-admin">Administrateur (optionnel)</span>
           <p-select
             [options]="userOptions()"

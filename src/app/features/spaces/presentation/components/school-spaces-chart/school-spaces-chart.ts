@@ -72,6 +72,12 @@ export class SchoolSpacesChart {
   parentForCreate = signal<Space | null>(null);
   newSpaceName = signal('');
   newSpaceDescription = signal('');
+  /** null : la langue du parent est reprise. */
+  newSpaceLanguage = signal<string | null>(null);
+  readonly languageOptions = [
+    { label: $localize`:@@spaces-language-fr:Français`, value: 'fr' },
+    { label: $localize`:@@spaces-language-en:Anglais`, value: 'en' },
+  ];
   newSpaceAdminUserId = signal<string | null>(null);
 
   spaceForAssignAdmin = signal<Space | null>(null);
@@ -157,6 +163,7 @@ export class SchoolSpacesChart {
     this.parentForCreate.set(space);
     this.newSpaceName.set('');
     this.newSpaceDescription.set('');
+    this.newSpaceLanguage.set(null);
     this.newSpaceAdminUserId.set(null);
     this.errorMessage.set(null);
   }
@@ -183,6 +190,7 @@ export class SchoolSpacesChart {
         parentId: parent.id,
         name,
         description: this.newSpaceDescription().trim() || null,
+        langue: this.newSpaceLanguage(),
       });
 
       const adminUserId = this.newSpaceAdminUserId();
