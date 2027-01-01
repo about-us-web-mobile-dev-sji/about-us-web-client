@@ -1,3 +1,4 @@
+import { AuthFacade } from '../../../../auth';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
@@ -71,6 +72,7 @@ const ERROR_OVERRIDES: Readonly<Record<string, string>> = {
   templateUrl: './school-invitations-page.html',
 })
 export class SchoolInvitationsPage implements OnInit {
+  private readonly platformAdmin = inject(AuthFacade).isSuperAdmin;
   private readonly membershipFacade = inject(SchoolMembershipFacade);
   private readonly schoolFacade = inject(SchoolFacade);
   private readonly notify = inject(NotifyService);
@@ -106,7 +108,8 @@ export class SchoolInvitationsPage implements OnInit {
 
   readonly crumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/s/home', ariaLabel: 'Accueil' };
   readonly crumbs = computed<MenuItem[]>(() => [
-    { label: 'Écoles', routerLink: '/s/schools' },
+    // La liste des écoles n'existe que pour le super-administrateur.
+    ...(this.platformAdmin() ? [{ label: 'Écoles', routerLink: '/s/schools' }] : []),
     { label: this.schoolName(), routerLink: ['/s/schools', this.schoolId()] },
     { label: 'Invitations' },
   ]);

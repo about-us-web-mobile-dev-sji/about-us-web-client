@@ -1,3 +1,4 @@
+import { AuthFacade } from '../../../../auth';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { toSignal } from '../../../../../core/rxjs-interop';
@@ -49,6 +50,7 @@ type RoleFilter = 'ALL' | SchoolMemberRole;
   templateUrl: './school-members-page.html',
 })
 export class SchoolMembersPage implements OnInit {
+  private readonly platformAdmin = inject(AuthFacade).isSuperAdmin;
   private readonly facade = inject(SchoolFacade);
   private readonly membershipFacade = inject(SchoolMembershipFacade);
   readonly schoolId = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('schoolId') ?? '')), {
@@ -56,7 +58,8 @@ export class SchoolMembersPage implements OnInit {
   });
   readonly crumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/s/home', ariaLabel: 'Accueil' };
   readonly crumbs = computed<MenuItem[]>(() => [
-    { label: 'Écoles', routerLink: '/s/schools' },
+    // La liste des écoles n'existe que pour le super-administrateur.
+    ...(this.platformAdmin() ? [{ label: 'Écoles', routerLink: '/s/schools' }] : []),
     { label: this.schoolName(), routerLink: ['/s/schools', this.schoolId()] },
     { label: 'Membres' },
   ]);

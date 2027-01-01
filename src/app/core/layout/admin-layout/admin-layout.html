@@ -74,9 +74,10 @@
                         <a
                           pSidebarMenuButton
                           [routerLink]="item.route"
-                          routerLinkActive="active-link"
+                          [routerLinkActive]="item.match ? [] : 'active-link'"
                           #link="routerLinkActive"
-                          [isActive]="link.isActive"
+                          [class.active-link]="item.match ? isActive(item, false) : null"
+                          [isActive]="isActive(item, link.isActive)"
                           ariaCurrentWhenActive="page"
                           [attr.aria-label]="item.opensSpace ? item.label + ' (ouvre un espace dédié)' : item.label"
                           [title]="item.label"

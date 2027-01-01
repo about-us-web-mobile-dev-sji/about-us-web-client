@@ -1,3 +1,4 @@
+import { AuthFacade } from '../../../../auth';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { Component, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
@@ -82,6 +83,11 @@ export class SchoolSettingsPage implements OnInit {
   private readonly schoolFacade = inject(SchoolFacade);
   private readonly membershipFacade = inject(SchoolMembershipFacade);
   private readonly confirmation = inject(ConfirmationService);
+  /**
+   * L'administrateur de l'école modifie le profil, les coordonnées et les domaines.
+   * Le remplacement de l'administrateur et le blocage restent au super-administrateur (l'API le vérifie).
+   */
+  readonly platformAdmin = inject(AuthFacade).isSuperAdmin;
 
   readonly schoolId = this.route.snapshot.paramMap.get('schoolId') ?? '';
   readonly school = signal<School | null>(null);
@@ -207,7 +213,7 @@ export class SchoolSettingsPage implements OnInit {
 
   readonly crumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/s/home', ariaLabel: 'Accueil' };
   readonly crumbs = computed<MenuItem[]>(() => [
-    { label: 'Écoles', routerLink: '/s/schools' },
+    ...(this.platformAdmin() ? [{ label: 'Écoles', routerLink: '/s/schools' }] : []),
     { label: this.school()?.name ?? 'École', routerLink: ['/s/schools', this.schoolId] },
     { label: 'Paramètres' },
   ]);
