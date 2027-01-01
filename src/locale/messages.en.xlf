@@ -1239,6 +1239,10 @@
         <source>Message introuvable.</source>
         <target>Message not found.</target>
       </trans-unit>
+      <trans-unit id="error.RATE_LIMITED" datatype="html">
+        <source>Trop de tentatives. Patiente un instant avant de réessayer.</source>
+        <target>Too many attempts. Please wait a moment before trying again.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

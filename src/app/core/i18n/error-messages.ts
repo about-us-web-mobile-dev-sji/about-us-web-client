@@ -50,6 +50,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   SCHOOL_EMAIL_DOMAIN_NOT_ALLOWED: $localize`:@@error.SCHOOL_EMAIL_DOMAIN_NOT_ALLOWED:Cette adresse n’appartient pas aux domaines autorisés de l’école.`,
   CONVERSATION_NOT_FOUND: $localize`:@@error.CONVERSATION_NOT_FOUND:Conversation introuvable.`,
   CHAT_MESSAGE_NOT_FOUND: $localize`:@@error.CHAT_MESSAGE_NOT_FOUND:Message introuvable.`,
+  RATE_LIMITED: $localize`:@@error.RATE_LIMITED:Trop de tentatives. Patiente un instant avant de réessayer.`,
   // Client
   [CLIENT_ERROR_CODES.network]: $localize`:@@error.NETWORK_ERROR:Serveur injoignable. Vérifie ta connexion.`,
   [CLIENT_ERROR_CODES.sessionExpired]: $localize`:@@error.SESSION_EXPIRED:Ta session a expiré. Reconnecte-toi.`,
