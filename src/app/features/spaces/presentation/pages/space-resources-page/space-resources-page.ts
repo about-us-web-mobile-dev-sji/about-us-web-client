@@ -28,7 +28,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { API_BASE_URL } from '../../../../../core/config/api.config';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { AppModal } from '../../../../../shared/components/modal/modal';
-import { convertImageToWebp } from '../../../application/convert-image-to-webp';
+import { convertImageToWebp, preparePhoto } from '../../../application/convert-image-to-webp';
 
 type MediaCategorie = 'photo' | 'document' | 'pdf';
 type MediaSource = 'web' | 'local';
@@ -59,7 +59,7 @@ const INDEXING_LABELS: Record<IndexingState, { label: string; severity: 'success
 };
 
 const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
-  photo: 'image/jpeg,image/png,image/webp,image/gif',
+  photo: 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif',
   pdf: 'application/pdf',
   document:
     'text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,video/mp4,audio/mpeg',
@@ -212,7 +212,7 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
       variant="brand"
       icon="pi pi-plus"
       title="Ajouter un média"
-      description="Les photos sont converties en WebP dans le navigateur avant l'envoi."
+      description="Photos JPEG, PNG ou HEIC : elles sont allégées en WebP quand le navigateur le permet."
       [busy]="uploading()"
       size="md"
     >
@@ -571,7 +571,7 @@ export class SpaceResourcesPage implements OnInit {
     try {
       const toUpload =
         this.categorieDraft === 'photo'
-          ? await convertImageToWebp(file, file.name)
+          ? await preparePhoto(file)
           : file;
       await this.postLocalFile(nom, toUpload);
       this.notify.success('Média ajouté', nom);
