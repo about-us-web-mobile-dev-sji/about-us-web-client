@@ -8,6 +8,8 @@ export function mapSpacesToOrgChartNodes(spaces: Space[]): OrgChartNode<Space>[]
   }
 
   const visibleSpaces = spaces.filter((space) => !space.deletedAt);
+  // Profondeur relative : un sous-arbre (vue d'un gérant) s'ouvre sur ses deux premiers niveaux, comme l'arbre d'une école.
+  const baseDepth = visibleSpaces.length ? Math.min(...visibleSpaces.map((space) => space.depth)) : 0;
   const nodesById = new Map<string, OrgChartNode<Space>>();
 
   for (const space of visibleSpaces) {
@@ -17,7 +19,7 @@ export function mapSpacesToOrgChartNodes(spaces: Space[]): OrgChartNode<Space>[]
       data: space,
       styleClass: getNodeStyleClass(space),
       children: [],
-      collapsedByDefault: space.depth > 1,
+      collapsedByDefault: space.depth - baseDepth > 1,
     });
   }
 

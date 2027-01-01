@@ -1,6 +1,6 @@
 <p-confirmdialog />
 <p-menu #menu [model]="menuItems" [popup]="true" appendTo="body" />
-<app-add-space-member-dialog [(visible)]="addOpen" [schoolId]="schoolId" [spaceId]="spaceId" [excludedUserIds]="memberIds()" (added)="load()" />
+<app-add-space-member-dialog [(visible)]="addOpen" [schoolId]="schoolId()" [spaceId]="spaceId" [excludedUserIds]="memberIds()" (added)="load()" />
 <div class="au-page">
   <header class="au-page-head">
     <div>

@@ -15,6 +15,7 @@ import { userLabel } from '../../../../../shared/users/user-summary';
 import { SpaceFacade } from '../../../application/space.facade';
 import { SpaceMembershipRole, type SpaceMembersPage as MembersResult, type SpaceMembership } from '../../../domain/models/space.model';
 import { AddSpaceMemberDialog } from '../../components/add-space-member-dialog/add-space-member-dialog';
+import { SpaceWorkspace } from '../space-workspace/space-workspace';
 
 /** Onglet « Membres » d'un espace : liste paginée, ajout depuis les membres de l'école, retrait. */
 @Component({
@@ -30,7 +31,9 @@ export class SpaceMembersPage implements OnInit {
   private readonly confirmation = inject(ConfirmationService);
   readonly menu = viewChild.required<Menu>('menu');
 
-  readonly schoolId = this.route.snapshot.paramMap.get('schoolId') ?? '';
+  private readonly workspace = inject(SpaceWorkspace, { optional: true });
+  /** Dans le portail d'un gérant, l'adresse ne porte pas l'école : elle vient de l'espace chargé. */
+  readonly schoolId = computed(() => this.route.snapshot.paramMap.get('schoolId') || this.workspace?.spaceSchoolId() || '');
   readonly spaceId = this.route.snapshot.paramMap.get('spaceId') ?? '';
   readonly page = signal(1);
   readonly limit = signal(20);

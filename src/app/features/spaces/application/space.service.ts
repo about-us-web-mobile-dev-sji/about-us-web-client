@@ -23,6 +23,14 @@ export class SpaceService {
     return this.repository.getSchoolTree(schoolId);
   }
 
+  getPathToRoot(spaceId: string): Promise<Space[]> {
+    return this.repository.getPathToRoot(spaceId);
+  }
+
+  getSubtree(spaceId: string): Promise<Space[]> {
+    return this.repository.getSubtree(spaceId);
+  }
+
   ensureSchoolRoot(command: EnsureSchoolRootCommand): Promise<EnsureSchoolRootResult> {
     return this.repository.ensureSchoolRoot(command);
   }

@@ -14,6 +14,7 @@ import { ThemeService, type ThemeMode } from '../../theme/theme.service';
 import { AuthFacade } from '../../../features/auth';
 import { LOGIN_PATH } from '../../../features/auth/application/auth-navigation';
 import { NotifyService } from '../../notifications/notify.service';
+import { PortalScopeFacade } from '../../../features/portal/application/portal-scope.facade';
 
 @Component({
   selector: 'app-admin-layout',
@@ -37,19 +38,29 @@ export class AdminLayout {
   private readonly allNavItems = [
     { icon: 'home', label: 'Accueil', route: '/s/home', superAdminOnly: false },
     { icon: 'users', label: 'Utilisateurs', route: '/s/users', superAdminOnly: true },
-    { icon: 'building', label: 'Écoles', route: '/s/schools', superAdminOnly: false },
+    // Un gérant d'espace sans école administrée n'y a pas accès : il reste dans son espace.
+    { icon: 'building', label: 'Écoles', route: '/s/schools', superAdminOnly: false, schoolAdminOnly: true },
     { icon: 'search', label: 'Recherche', route: '/s/search', superAdminOnly: false },
     { icon: 'flag', label: 'Réponses signalées', route: '/s/reports', superAdminOnly: true },
     // Ouvre un espace à part (sa propre barre latérale) : signalé par un chevron en fin de ligne.
     { icon: 'list', label: 'Logs', route: '/s/events', opensSpace: true, superAdminOnly: true },
   ];
+  private readonly scope = inject(PortalScopeFacade);
+  /** Super-administrateur ou administrateur d'au moins une école ; sinon gérant d'espace seulement. */
+  readonly schoolAdmin = computed(() => this.auth.isSuperAdmin() || this.scope.administeredSchools().length > 0);
   /** Administrateurs d'école et gestionnaires ne voient que ce qui les concerne. */
-  readonly navGroups = computed(() => [
-    {
-      label: 'Navigation',
-      items: this.allNavItems.filter((item) => !item.superAdminOnly || this.auth.isSuperAdmin()),
-    },
-  ]);
+  readonly navGroups = computed(() => {
+    const superAdmin = this.auth.isSuperAdmin();
+    const schoolAdmin = this.schoolAdmin();
+    return [
+      {
+        label: 'Navigation',
+        items: this.allNavItems.filter(
+          (item) => (!item.superAdminOnly || superAdmin) && (!('schoolAdminOnly' in item) || schoolAdmin),
+        ),
+      },
+    ];
+  });
   readonly initials = computed(
     () =>
       this.auth
@@ -114,6 +125,7 @@ export class AdminLayout {
   private syncWithUrl(url: string): void {
     this.flushContent.set(
       /^\/s\/schools\/[^/?#]+/.test(url) ||
+        /^\/s\/spaces\/[^/?#]+/.test(url) ||
         /^\/s\/events(\/aggregate\/[^?#]*)?([?#].*)?$/.test(url) ||
         /^\/s\/account(\/|$|[?#])/.test(url),
     );

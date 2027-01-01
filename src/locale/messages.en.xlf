@@ -569,6 +569,10 @@
         <source>Aucun espace n'est configuré pour cette école.</source>
         <target>No spaces are configured for this school.</target>
       </trans-unit>
+      <trans-unit id="spaces-managed-empty" datatype="html">
+        <source>Cet espace n'est plus disponible.</source>
+        <target>This space is no longer available.</target>
+      </trans-unit>
       <trans-unit id="spaces-ensure-root" datatype="html">
         <source>Initialiser l'espace racine</source>
         <target>Initialize root space</target>
@@ -1047,6 +1051,14 @@
         <source> Les écoles que vous administrez et les espaces que vous gérez. </source>
         <target> The schools you administer and the spaces you manage. </target>
       </trans-unit>
+      <trans-unit id="portal-home-manager-title" datatype="html">
+        <source>Mes espaces</source>
+        <target>My spaces</target>
+      </trans-unit>
+      <trans-unit id="portal-home-manager-description" datatype="html">
+        <source> Les espaces que vous gérez, avec leurs sous-espaces, leurs ressources et leurs membres. </source>
+        <target> The spaces you manage, with their sub-spaces, resources and members. </target>
+      </trans-unit>
       <trans-unit id="portal-home-schools" datatype="html">
         <source>Écoles administrées</source>
         <target>Administered schools</target>
@@ -1090,6 +1102,30 @@
       <trans-unit id="invitation.accepted" datatype="html">
         <source> Bienvenue ! Tu as rejoint « <x id="INTERPOLATION" equiv-text="{{ schoolName() }}"/> ». </source>
         <target> Welcome! You joined “<x id="INTERPOLATION" equiv-text="{{ schoolName() }}"/>” </target>
+      </trans-unit>
+      <trans-unit id="forbidden-title" datatype="html">
+        <source>Vous n’avez pas accès à cette zone</source>
+        <target>You do not have access to this area</target>
+      </trans-unit>
+      <trans-unit id="forbidden-portal" datatype="html">
+        <source>Votre compte ne dispose pas des droits nécessaires pour ouvrir cette page.</source>
+        <target>Your account does not have the rights needed to open this page.</target>
+      </trans-unit>
+      <trans-unit id="forbidden-mobile" datatype="html">
+        <source> Cet espace web est réservé aux administrateurs et aux gérants d’espace. Pour consulter les contenus de votre école, utilisez l’application About Us sur votre téléphone. </source>
+        <target> This web area is reserved for administrators and space managers. To browse your school’s content, use the About Us app on your phone. </target>
+      </trans-unit>
+      <trans-unit id="forbidden-contact" datatype="html">
+        <source> Si vous pensez qu’il s’agit d’une erreur, contactez l’administrateur de votre école. </source>
+        <target> If you think this is a mistake, contact your school administrator. </target>
+      </trans-unit>
+      <trans-unit id="forbidden-home" datatype="html">
+        <source>Retour à l’accueil</source>
+        <target>Back to home</target>
+      </trans-unit>
+      <trans-unit id="forbidden-account" datatype="html">
+        <source>Connecté en tant que <x id="INTERPOLATION" equiv-text="{{ user.email }}"/>.</source>
+        <target>Signed in as <x id="INTERPOLATION" equiv-text="{{ user.email }}"/>.</target>
       </trans-unit>
       <trans-unit id="invitation.home" datatype="html">
         <source> Aller à l’accueil </source>

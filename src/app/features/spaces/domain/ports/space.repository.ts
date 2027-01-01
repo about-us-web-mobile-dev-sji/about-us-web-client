@@ -15,7 +15,10 @@ import type {
 } from '../models/space.model';
 
 export interface SpaceRepository {
+  /** Arbre entier d'une école (administrateurs de l'école). */
   getSchoolTree(schoolId: string): Promise<Space[]>;
+  /** L'espace et ses descendants (ceux qui le gèrent). */
+  getSubtree(spaceId: string): Promise<Space[]>;
   /** L'espace et ses ancêtres jusqu'à la racine de l'école. */
   getPathToRoot(spaceId: string): Promise<Space[]>;
   ensureSchoolRoot(command: EnsureSchoolRootCommand): Promise<EnsureSchoolRootResult>;

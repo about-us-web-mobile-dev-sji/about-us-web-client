@@ -3,7 +3,7 @@
     <span class="au-topbar-logo"><img src="favicon.png" alt="" width="22" height="22" /></span>
     <span class="au-topbar-name">About Us</span>
   </a>
-  <span class="au-topbar-pill">Espace administrateur</span>
+  <span class="au-topbar-pill">{{ schoolAdmin() ? 'Espace administrateur' : 'Espace gestionnaire' }}</span>
   <!-- Profil : avatar qui ouvre un menu (paramètres du compte, déconnexion). -->
   <button
     type="button"

@@ -3,14 +3,14 @@ import { Routes } from '@angular/router';
 import { LoginPage, ForbiddenPage, AuthCallbackPage, authGuard } from './features/auth';
 import { AcceptInvitationPage } from './features/school/presentation/pages/accept-invitation-page/accept-invitation-page';
 import { PortalHome } from './features/portal/presentation/pages/portal-home/portal-home';
-import { portalGuard } from './features/portal/presentation/guards/portal.guard';
-import { HomePage } from './features/dashboard/presentation/pages/home-page/home-page';
+import { portalGuard, schoolAdminGuard } from './features/portal/presentation/guards/portal.guard';
 
 export const routes: Routes = [
   { path: 'login', component: LoginPage },
   { path: 'auth/callback', component: AuthCallbackPage },
   { path: 'invitations/accept', component: AcceptInvitationPage, canActivate: [authGuard()] },
-  { path: 'home', component: HomePage, canActivate: [authGuard()] },
+  // L'ancienne page d'accueil (sessions) n'existe plus : chacun entre par le portail.
+  { path: 'home', pathMatch: 'full', redirectTo: '/s/home' },
   {
     path: 's',
     component: AdminLayout,
@@ -34,10 +34,12 @@ export const routes: Routes = [
       { path: 'search', loadComponent: () => import('./features/search/presentation/pages/search-page/search-page').then((m) => m.SearchPage) },
       { path: 'reports', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/reports/presentation/pages/reported-answers-page/reported-answers-page').then((m) => m.ReportedAnswersPage) },
       { path: 'users', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/users/presentation/pages/users-page/users-page').then((m) => m.UsersPage) },
-      { path: 'schools', loadComponent: () => import('./features/school/presentation/pages/schools-list-page/schools-list-page').then((m) => m.SchoolsListPage) },
+      { path: 'schools', canActivate: [schoolAdminGuard()], loadComponent: () => import('./features/school/presentation/pages/schools-list-page/schools-list-page').then((m) => m.SchoolsListPage) },
       {
         // Espace d'une école : seconde barre latérale + un onglet par sujet (voir DESIGN.md).
         path: 'schools/:schoolId',
+        // Réservé aux administrateurs de l'école : un gérant passe par /s/spaces/:spaceId.
+        canActivate: [schoolAdminGuard()],
         loadComponent: () => import('./features/school/presentation/pages/school-workspace/school-workspace').then((m) => m.SchoolWorkspace),
         children: [
           // Les espaces sont l'onglet principal d'une école.
@@ -69,6 +71,18 @@ export const routes: Routes = [
           { path: 'edit', pathMatch: 'full', redirectTo: 'settings' },
         ],
       },
+      {
+        // Espace géré, ouvert depuis le portail d'un gérant : tout part de cet espace,
+        // sans l'école ni les espaces au-dessus (l'API refuse l'arbre de l'école au gérant).
+        path: 'spaces/:spaceId',
+        loadComponent: () => import('./features/spaces/presentation/pages/space-workspace/space-workspace').then((m) => m.SpaceWorkspace),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'subspaces' },
+          { path: 'subspaces', loadComponent: () => import('./features/spaces/presentation/pages/space-subspaces-page/space-subspaces-page').then((m) => m.SpaceSubspacesPage) },
+          { path: 'resources', loadComponent: () => import('./features/spaces/presentation/pages/space-resources-page/space-resources-page').then((m) => m.SpaceResourcesPage) },
+          { path: 'members', loadComponent: () => import('./features/spaces/presentation/pages/space-members-page/space-members-page').then((m) => m.SpaceMembersPage) },
+        ],
+      },
       { path: 'events', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/event-logs/presentation/pages/event-logs-page/event-logs-page').then((m) => m.EventLogsPage) },
       { path: 'events/log/:id', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/event-logs/presentation/pages/event-log-detail-page/event-log-detail-page').then((m) => m.EventLogDetailPage) },
       { path: 'events/aggregate/:entityType/:entityId', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/event-logs/presentation/pages/event-logs-page/event-logs-page').then((m) => m.EventLogsPage) },
@@ -76,5 +90,5 @@ export const routes: Routes = [
     ],
   },
   { path: 'forbidden', component: ForbiddenPage },
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  { path: '', pathMatch: 'full', redirectTo: '/s/home' },
 ];

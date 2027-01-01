@@ -58,6 +58,11 @@ export class SchoolSpacesChart {
 
   schoolId = input.required<string>();
   schoolName = input.required<string>();
+  /**
+   * Vue d'un gérant : l'organigramme part de l'espace qu'il gère (son sous-arbre),
+   * sans les espaces au-dessus ; les liens s'ouvrent sous /s/spaces/:id.
+   */
+  rootSpaceId = input<string | null>(null);
 
   isLoading = signal(false);
   isEnsuringRoot = signal(false);
@@ -121,7 +126,10 @@ export class SchoolSpacesChart {
     this.errorMessage.set(null);
 
     try {
-      const spaces = await this.spaceFacade.getSchoolTree(schoolId);
+      const rootSpaceId = this.rootSpaceId();
+      const spaces = rootSpaceId
+        ? await this.spaceFacade.getSubtree(rootSpaceId)
+        : await this.spaceFacade.getSchoolTree(schoolId);
       this.spaces.set(spaces);
       await this.loadManagers(spaces);
     } catch {
@@ -318,7 +326,7 @@ export class SchoolSpacesChart {
   }
 
   async deleteSpace(space: Space): Promise<void> {
-    if (this.isSchoolRoot(space) || space.deletedAt) {
+    if (this.isSchoolRoot(space) || this.isViewRoot(space) || space.deletedAt) {
       return;
     }
     this.isMutatingSpace.set(true);
@@ -385,9 +393,15 @@ export class SchoolSpacesChart {
     return space.status === SpaceStatus.ACTIVE && !space.deletedAt;
   }
 
+  /** L'espace d'où part la vue d'un gérant : il ne peut pas le sortir de son périmètre. */
+  isViewRoot(space: Space): boolean {
+    return space.id === this.rootSpaceId();
+  }
+
   canMove(space: Space): boolean {
     return (
       !this.isSchoolRoot(space) &&
+      !this.isViewRoot(space) &&
       space.status === SpaceStatus.ACTIVE &&
       !space.deletedAt
     );
@@ -540,7 +554,9 @@ export class SchoolSpacesChart {
 
   openSpace(space: Space, event: Event): void {
     if (event instanceof MouseEvent && Math.hypot(event.clientX - this.pointerDownAt.x, event.clientY - this.pointerDownAt.y) > 5) return;
-    void this.router.navigate(['/s/schools', this.schoolId(), 'spaces', space.id]);
+    void this.router.navigate(
+      this.rootSpaceId() ? ['/s/spaces', space.id] : ['/s/schools', this.schoolId(), 'spaces', space.id],
+    );
   }
 
   startPan(event: PointerEvent): void {
@@ -608,7 +624,7 @@ export class SchoolSpacesChart {
     if (space.status === SpaceStatus.ARCHIVED) {
       lifecycle.push({ label: $localize`:@@spaces-restore-title:Restaurer l'espace`, icon: 'pi pi-replay', disabled: this.isMutatingSpace(), command: () => void this.restoreSpace(space) });
     }
-    if (!this.isSchoolRoot(space) && !space.deletedAt) {
+    if (!this.isSchoolRoot(space) && !this.isViewRoot(space) && !space.deletedAt) {
       lifecycle.push({ label: $localize`:@@spaces-delete-title:Supprimer l'espace`, icon: 'pi pi-trash', styleClass: 'au-menu-danger', disabled: this.isMutatingSpace(), command: () => void this.deleteSpace(space) });
     }
     if (items.length && lifecycle.length) items.push({ separator: true });
