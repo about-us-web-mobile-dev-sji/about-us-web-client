@@ -34,18 +34,22 @@ import { NotifyService } from '../../notifications/notify.service';
 })
 export class AdminLayout {
   readonly auth = inject(AuthFacade);
-  readonly navGroups = [
+  private readonly allNavItems = [
+    { icon: 'home', label: 'Accueil', route: '/s/home', superAdminOnly: false },
+    { icon: 'users', label: 'Utilisateurs', route: '/s/users', superAdminOnly: true },
+    { icon: 'building', label: 'Écoles', route: '/s/schools', superAdminOnly: false },
+    { icon: 'search', label: 'Recherche', route: '/s/search', superAdminOnly: false },
+    { icon: 'flag', label: 'Réponses signalées', route: '/s/reports', superAdminOnly: true },
+    // Ouvre un espace à part (sa propre barre latérale) : signalé par un chevron en fin de ligne.
+    { icon: 'list', label: 'Logs', route: '/s/events', opensSpace: true, superAdminOnly: true },
+  ];
+  /** Administrateurs d'école et gestionnaires ne voient que ce qui les concerne. */
+  readonly navGroups = computed(() => [
     {
       label: 'Navigation',
-      items: [
-        { icon: 'home', label: 'Accueil', route: '/s/home' },
-        { icon: 'users', label: 'Utilisateurs', route: '/s/users' },
-        { icon: 'building', label: 'Écoles', route: '/s/schools' },
-        // Ouvre un espace à part (sa propre barre latérale) : signalé par un chevron en fin de ligne.
-        { icon: 'list', label: 'Logs', route: '/s/events', opensSpace: true },
-      ],
+      items: this.allNavItems.filter((item) => !item.superAdminOnly || this.auth.isSuperAdmin()),
     },
-  ];
+  ]);
   readonly initials = computed(
     () =>
       this.auth

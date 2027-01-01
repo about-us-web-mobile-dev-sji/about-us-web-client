@@ -26,6 +26,7 @@ export function mapSchoolDetail(dto: SchoolDetailDto): School {
     email: dto.email ?? null,
     website: dto.website ?? null,
     logo: dto.logo ?? null,
+    allowedDomains: dto.allowedDomains ?? [],
     status: dto.status ?? null,
     createdAt: new Date(dto.createdAt),
     updatedAt: new Date(dto.updatedAt),
@@ -88,6 +89,11 @@ export function mapUpdateSchoolRequest(command: UpdateSchoolCommand): UpdateScho
     if (command[key] === undefined) continue;
     const value = command[key]?.trim() ?? '';
     dto[key] = value === '' ? null : key === 'email' ? value.toLowerCase() : value;
+  }
+  if (command.allowedDomains !== undefined) {
+    dto.allowedDomains = [
+      ...new Set(command.allowedDomains.map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(Boolean)),
+    ];
   }
   return dto;
 }

@@ -33,6 +33,9 @@ interface InfoItem {
   placeholder: string;
 }
 
+/** Liste de domaines séparés par des virgules ou des espaces, ex. « lycee-essos.cm, staff.lycee-essos.cm ». */
+const DOMAINS_PATTERN = /^\s*(@?[a-z0-9-]+(\.[a-z0-9-]+)+)?(\s*[,\s]\s*@?[a-z0-9-]+(\.[a-z0-9-]+)+)*\s*$/i;
+
 /** Règles de saisie par champ (le nom est obligatoire, les autres facultatifs). */
 const FIELD_RULES: Readonly<Record<EditableField, { validators: ValidatorFn[]; error: string }>> = {
   name: {
@@ -146,6 +149,59 @@ export class SchoolSettingsPage implements OnInit {
       });
     } finally {
       this.isSaving.set(false);
+    }
+  }
+
+  // ---------- Domaines Google autorisés (§4.6) ----------
+  readonly editingDomains = signal(false);
+  readonly domainsDraft = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.pattern(DOMAINS_PATTERN)],
+  });
+  readonly isSavingDomains = signal(false);
+  private readonly domainsInput = viewChild<ElementRef<HTMLInputElement>>('domainsInput');
+  /** Comme les autres lignes : le champ reçoit le focus dès l'ouverture. */
+  private readonly focusDomains = effect(() => {
+    if (this.editingDomains()) queueMicrotask(() => this.domainsInput()?.nativeElement.focus());
+  });
+
+  startDomainsEdit(school: School): void {
+    if (this.editing() !== null) return;
+    this.domainsDraft.reset(school.allowedDomains.join(', '));
+    this.editingDomains.set(true);
+  }
+
+  cancelDomainsEdit(): void {
+    if (!this.isSavingDomains()) this.editingDomains.set(false);
+  }
+
+  async saveDomains(): Promise<void> {
+    const school = this.school();
+    if (!school || this.isSavingDomains()) return;
+    this.domainsDraft.markAsTouched();
+    if (this.domainsDraft.invalid) return;
+    const domains = this.domainsDraft.value
+      .split(/[,\s]+/)
+      .map((d) => d.trim().toLowerCase().replace(/^@/, ''))
+      .filter(Boolean);
+    if (domains.join(',') === school.allowedDomains.join(',')) {
+      this.editingDomains.set(false);
+      return;
+    }
+    this.isSavingDomains.set(true);
+    try {
+      this.school.set(await this.schoolFacade.updateSchool(school.id, { allowedDomains: domains }));
+      this.editingDomains.set(false);
+      this.notify.success(
+        'Domaines autorisés mis à jour',
+        domains.length ? domains.join(', ') : 'Toute adresse Google vérifiée peut être invitée.',
+      );
+    } catch (error) {
+      this.notify.fromError(error, 'Modification impossible', {
+        BAD_REQUEST: 'Un des domaines est invalide (exemple : lycee-essos.cm).',
+      });
+    } finally {
+      this.isSavingDomains.set(false);
     }
   }
 

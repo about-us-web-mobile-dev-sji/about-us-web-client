@@ -1,3 +1,4 @@
+import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { Component, DestroyRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -46,6 +47,7 @@ const LIVE_INTERVAL_MS = 10_000;
 })
 export class EventLogsPage implements OnInit {
   protected readonly facade = inject(EventLogsFacade);
+  private readonly notify = inject(NotifyService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly entityType = this.route.snapshot.paramMap.get('entityType') ?? '';
@@ -236,5 +238,28 @@ export class EventLogsPage implements OnInit {
       search: this.search().trim() || undefined,
       entityType: this.selectedType() || undefined,
     });
+  }
+
+  /** Non-répudiation (§4.5) : le serveur recalcule les hash chaînés de tous les journaux. */
+  protected async verifyChain(): Promise<void> {
+    try {
+      const result = await this.facade.verifyChain();
+      if (result.valid) {
+        this.notify.success('Journaux intègres', `${result.checked} entrées vérifiées, aucune modification détectée.`);
+      } else {
+        this.notify.error(
+          'Journaux altérés',
+          `L'entrée n° ${result.brokenAt?.sequence ?? '?'} a été modifiée, ou une entrée précédente a été supprimée.`,
+        );
+        // Ouvre l'entrée altérée dans le détail.
+        const broken = result.brokenAt ? await this.facade.loadDetail(result.brokenAt.id) : null;
+        if (broken) {
+          this.selected.set(broken);
+          this.syncUrl();
+        }
+      }
+    } catch (error) {
+      this.notify.fromError(error, 'Vérification impossible');
+    }
   }
 }

@@ -9,6 +9,7 @@ export interface SchoolDetailDto {
   email: string | null;
   website: string | null;
   logo: string | null;
+  allowedDomains?: string[];
   status: SchoolStatus;
   createdAt: string;
   updatedAt: string;
@@ -35,4 +36,5 @@ export interface UpdateSchoolRequestDto {
   email?: string | null;
   website?: string | null;
   logo?: string | null;
+  allowedDomains?: string[];
 }

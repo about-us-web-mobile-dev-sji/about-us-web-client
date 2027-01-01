@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { PortalScopeFacade } from '../../../../portal/application/portal-scope.facade';
 import { RouterLink } from '@angular/router';
 import { AuthFacade, LogoutButton, SessionsPanel } from '../../../../auth';
 
@@ -12,13 +13,19 @@ import { AuthFacade, LogoutButton, SessionsPanel } from '../../../../auth';
         <app-logout-button />
       </header>
       <p class="mb-6">Vous êtes connecté à votre espace About Us.</p>
-      @if (auth.isSuperAdmin()) {
+      @if (auth.isSuperAdmin() || scope.hasScope()) {
         <a routerLink="/s/home" class="text-blue-700 underline">Accéder à l’administration</a>
       }
       <app-sessions-panel />
     </section>
   `,
 })
-export class HomePage {
+export class HomePage implements OnInit {
   readonly auth = inject(AuthFacade);
+  readonly scope = inject(PortalScopeFacade);
+
+  ngOnInit(): void {
+    const user = this.auth.user();
+    if (user && !this.auth.isSuperAdmin()) void this.scope.load(user.id);
+  }
 }
