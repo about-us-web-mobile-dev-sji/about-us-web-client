@@ -16,6 +16,8 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
 import { API_BASE_URL } from '../../../../../core/config/api.config';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { AppModal } from '../../../../../shared/components/modal/modal';
@@ -23,6 +25,9 @@ import { convertImageToWebp } from '../../../application/convert-image-to-webp';
 
 type MediaCategorie = 'photo' | 'document' | 'pdf';
 type MediaSource = 'web' | 'local';
+
+/** État de traitement renvoyé par le backend (cahier des charges §3.1). */
+type IndexingState = 'pending' | 'processing' | 'indexed' | 'failed' | 'deleted' | 'unknown';
 
 type RessourceItem = {
   id: string;
@@ -33,6 +38,16 @@ type RessourceItem = {
   categorie: MediaCategorie;
   createdAt: string;
   espaceId: string;
+  indexing?: { status: IndexingState; error?: string | null };
+};
+
+const INDEXING_LABELS: Record<IndexingState, { label: string; severity: 'success' | 'info' | 'warn' | 'danger' | 'secondary' }> = {
+  pending: { label: 'En attente', severity: 'secondary' },
+  processing: { label: 'En traitement', severity: 'info' },
+  indexed: { label: 'Disponible', severity: 'success' },
+  failed: { label: 'Erreur', severity: 'danger' },
+  deleted: { label: 'Retiré', severity: 'secondary' },
+  unknown: { label: 'Inconnu', severity: 'warn' },
 };
 
 const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
@@ -46,6 +61,8 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
 @Component({
   selector: 'app-space-resources-page',
   imports: [
+    TagModule,
+    TooltipModule,
     ButtonModule,
     CardModule,
     FormsModule,
@@ -237,6 +254,7 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
                 <th>Nom</th>
                 <th>Type</th>
                 <th>Taille</th>
+                <th>État</th>
               </tr>
             </ng-template>
             <ng-template #body let-item>
@@ -248,6 +266,13 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
                 </td>
                 <td class="text-muted-color">{{ labelCategorie(item.categorie) }}</td>
                 <td class="au-num text-muted-color">{{ formatSize(item.taille) }}</td>
+                <td>
+                  <p-tag
+                    [value]="indexingLabel(item).label"
+                    [severity]="indexingLabel(item).severity"
+                    [pTooltip]="item.indexing?.error ?? ''"
+                  />
+                </td>
               </tr>
             </ng-template>
           </p-table>
@@ -475,6 +500,11 @@ export class SpaceResourcesPage implements OnInit {
       reader.onerror = () => reject(reader.error ?? new Error('Lecture fichier impossible'));
       reader.readAsDataURL(file);
     });
+  }
+
+  /** OCR, découpage et indexation sont regroupés dans « En traitement ». */
+  indexingLabel(item: RessourceItem) {
+    return INDEXING_LABELS[item.indexing?.status ?? 'unknown'];
   }
 
   labelCategorie(categorie: MediaCategorie): string {
