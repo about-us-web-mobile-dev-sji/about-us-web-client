@@ -719,6 +719,526 @@
         <source>Action</source>
         <target>Action</target>
       </trans-unit>
+      <trans-unit id="error.INVALID_CREDENTIALS" datatype="html">
+        <source>E-mail ou mot de passe incorrect.</source>
+        <target>Incorrect e-mail or password.</target>
+      </trans-unit>
+      <trans-unit id="error.ACCOUNT_UNAVAILABLE" datatype="html">
+        <source>Ce compte est indisponible. Contacte un administrateur.</source>
+        <target>This account is unavailable. Contact an administrator.</target>
+      </trans-unit>
+      <trans-unit id="error.INVALID_SESSION" datatype="html">
+        <source>Ta session n’est plus valide. Reconnecte-toi.</source>
+        <target>Your session is no longer valid. Please sign in again.</target>
+      </trans-unit>
+      <trans-unit id="error.ACCESS_TOKEN_REQUIRED" datatype="html">
+        <source>Connecte-toi pour continuer.</source>
+        <target>Sign in to continue.</target>
+      </trans-unit>
+      <trans-unit id="error.ACCESS_TOKEN_INVALID" datatype="html">
+        <source>Ta session a expiré. Reconnecte-toi.</source>
+        <target>Your session has expired. Please sign in again.</target>
+      </trans-unit>
+      <trans-unit id="error.REFRESH_TOKEN_REQUIRED" datatype="html">
+        <source>Connecte-toi pour continuer.</source>
+        <target>Sign in to continue.</target>
+      </trans-unit>
+      <trans-unit id="error.REFRESH_TOKEN_INVALID" datatype="html">
+        <source>Ta session a expiré. Reconnecte-toi.</source>
+        <target>Your session has expired. Please sign in again.</target>
+      </trans-unit>
+      <trans-unit id="error.UNTRUSTED_ORIGIN" datatype="html">
+        <source>Requête refusée : origine non autorisée.</source>
+        <target>Request refused: origin not allowed.</target>
+      </trans-unit>
+      <trans-unit id="error.INSUFFICIENT_ROLE" datatype="html">
+        <source>Tu n’as pas les droits nécessaires pour cette action.</source>
+        <target>You do not have the rights required for this action.</target>
+      </trans-unit>
+      <trans-unit id="error.INVALID_AUTH_REQUEST" datatype="html">
+        <source>Certains champs sont manquants ou invalides.</source>
+        <target>Some fields are missing or invalid.</target>
+      </trans-unit>
+      <trans-unit id="error.INVALID_GOOGLE_IDENTITY" datatype="html">
+        <source>Connexion Google impossible avec ce compte.</source>
+        <target>Google sign-in is not possible with this account.</target>
+      </trans-unit>
+      <trans-unit id="error.INVALID_PASSWORD" datatype="html">
+        <source>Le nouveau mot de passe ne respecte pas les règles ou reprend le mot de passe actuel.</source>
+        <target>The new password does not meet the rules or reuses the current password.</target>
+      </trans-unit>
+      <trans-unit id="error.PASSWORD_CHANGE_CONFLICT" datatype="html">
+        <source>Le mot de passe a été modifié entre-temps. Reconnecte-toi avant de réessayer.</source>
+        <target>The password was changed in the meantime. Sign in again before retrying.</target>
+      </trans-unit>
+      <trans-unit id="error.PASSWORD_CHANGE_FORBIDDEN" datatype="html">
+        <source>Tu ne peux pas modifier le mot de passe de ce compte.</source>
+        <target>You cannot change the password of this account.</target>
+      </trans-unit>
+      <trans-unit id="error.SIGNUP_NOT_ALLOWED" datatype="html">
+        <source>Aucune invitation en attente pour ce compte Google. Demande une invitation à ton école.</source>
+        <target>No pending invitation for this Google account. Ask your school for an invitation.</target>
+      </trans-unit>
+      <trans-unit id="error.GOOGLE_LOGIN_FAILED" datatype="html">
+        <source>La connexion Google a échoué ou a été annulée. Réessaie.</source>
+        <target>Google sign-in failed or was cancelled. Please try again.</target>
+      </trans-unit>
+      <trans-unit id="error.SESSION_NOT_FOUND" datatype="html">
+        <source>Cette session n’existe plus.</source>
+        <target>This session no longer exists.</target>
+      </trans-unit>
+      <trans-unit id="error.SCHOOL_INVITATION_INVALID" datatype="html">
+        <source>Cette invitation est invalide, expirée ou déjà utilisée.</source>
+        <target>This invitation is invalid, expired or already used.</target>
+      </trans-unit>
+      <trans-unit id="error.SCHOOL_INVITATION_MISMATCH" datatype="html">
+        <source>Cette invitation a été envoyée à une autre adresse e-mail que celle de ton compte.</source>
+        <target>This invitation was sent to another e-mail address than your account's.</target>
+      </trans-unit>
+      <trans-unit id="error.SCHOOL_MEMBERSHIP_ACTION_FORBIDDEN" datatype="html">
+        <source>Ton accès à cette école a été suspendu ou révoqué.</source>
+        <target>Your access to this school has been suspended or revoked.</target>
+      </trans-unit>
+      <trans-unit id="error.SCHOOL_ADMINISTRATOR_ALREADY_ASSIGNED" datatype="html">
+        <source>Cette école a déjà un administrateur.</source>
+        <target>This school already has an administrator.</target>
+      </trans-unit>
+      <trans-unit id="error.SCHOOL_NOT_FOUND" datatype="html">
+        <source>École introuvable.</source>
+        <target>School not found.</target>
+      </trans-unit>
+      <trans-unit id="error.SCHOOL_INVITATION_NOT_FOUND" datatype="html">
+        <source>Cette invitation n’existe pas ou appartient à une autre école.</source>
+        <target>This invitation does not exist or belongs to another school.</target>
+      </trans-unit>
+      <trans-unit id="error.INVALID_SCHOOL_MEMBERSHIP" datatype="html">
+        <source>Cette personne est déjà membre de l’école (ou suspendue) : modifie son rôle plutôt que de l’inviter.</source>
+        <target>This person is already a member of the school (or suspended): change their role instead of inviting them.</target>
+      </trans-unit>
+      <trans-unit id="error.INVALID_SCHOOL" datatype="html">
+        <source>Cette école n’accepte pas d’invitation pour le moment.</source>
+        <target>This school does not accept invitations at the moment.</target>
+      </trans-unit>
+      <trans-unit id="error.BAD_REQUEST" datatype="html">
+        <source>La requête est invalide.</source>
+        <target>The request is invalid.</target>
+      </trans-unit>
+      <trans-unit id="error.UNAUTHORIZED" datatype="html">
+        <source>Connecte-toi pour continuer.</source>
+        <target>Sign in to continue.</target>
+      </trans-unit>
+      <trans-unit id="error.FORBIDDEN" datatype="html">
+        <source>Action non autorisée.</source>
+        <target>Action not allowed.</target>
+      </trans-unit>
+      <trans-unit id="error.NOT_FOUND" datatype="html">
+        <source>Élément introuvable.</source>
+        <target>Item not found.</target>
+      </trans-unit>
+      <trans-unit id="error.CONFLICT" datatype="html">
+        <source>Conflit avec l’état actuel. Recharge la page.</source>
+        <target>Conflict with the current state. Reload the page.</target>
+      </trans-unit>
+      <trans-unit id="error.TOO_MANY_REQUESTS" datatype="html">
+        <source>Trop de tentatives. Réessaie dans quelques instants.</source>
+        <target>Too many attempts. Try again in a moment.</target>
+      </trans-unit>
+      <trans-unit id="error.INTERNAL_SERVER_ERROR" datatype="html">
+        <source>Le serveur a rencontré une erreur. Réessaie plus tard.</source>
+        <target>The server encountered an error. Try again later.</target>
+      </trans-unit>
+      <trans-unit id="error.NETWORK_ERROR" datatype="html">
+        <source>Serveur injoignable. Vérifie ta connexion.</source>
+        <target>Server unreachable. Check your connection.</target>
+      </trans-unit>
+      <trans-unit id="error.SESSION_EXPIRED" datatype="html">
+        <source>Ta session a expiré. Reconnecte-toi.</source>
+        <target>Your session has expired. Please sign in again.</target>
+      </trans-unit>
+      <trans-unit id="error.SESSION_RESTORE_FAILED" datatype="html">
+        <source>Impossible de restaurer la session. Reconnecte-toi.</source>
+        <target>Unable to restore the session. Please sign in again.</target>
+      </trans-unit>
+      <trans-unit id="error.UNKNOWN_ERROR" datatype="html">
+        <source>Une erreur inattendue est survenue. Réessaie.</source>
+        <target>An unexpected error occurred. Please try again.</target>
+      </trans-unit>
+      <trans-unit id="auth.google.continue" datatype="html">
+        <source>Continuer avec Google</source>
+        <target>Continue with Google</target>
+      </trans-unit>
+      <trans-unit id="auth.logout" datatype="html">
+        <source> Se déconnecter </source>
+        <target> Sign out </target>
+      </trans-unit>
+      <trans-unit id="auth.sessions.mobileApp" datatype="html">
+        <source>Application mobile</source>
+        <target>Mobile app</target>
+      </trans-unit>
+      <trans-unit id="auth.sessions.unknownBrowser" datatype="html">
+        <source>Navigateur inconnu</source>
+        <target>Unknown browser</target>
+      </trans-unit>
+      <trans-unit id="auth.sessions.title" datatype="html">
+        <source>Appareils connectés</source>
+        <target>Connected devices</target>
+      </trans-unit>
+      <trans-unit id="auth.sessions.logoutEverywhere" datatype="html">
+        <source> Se déconnecter de tous les appareils </source>
+        <target> Sign out of all devices </target>
+      </trans-unit>
+      <trans-unit id="auth.sessions.loading" datatype="html">
+        <source>Chargement des appareils…</source>
+        <target>Loading devices…</target>
+      </trans-unit>
+      <trans-unit id="auth.sessions.current" datatype="html">
+        <source><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span aria-hidden=&quot;true&quot;&gt;"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/>Cet appareil</source>
+        <target><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span aria-hidden=&quot;true&quot;&gt;"/><x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/>This device</target>
+      </trans-unit>
+      <trans-unit id="auth.sessions.meta" datatype="html">
+        <source> Actif <x id="INTERPOLATION" equiv-text="{{ timeAgo(session.lastActivityAt) }}"/> · connecté le <x id="INTERPOLATION_1" equiv-text="{{ formatDate(session.createdAt) }}"/> </source>
+        <target> Active <x id="INTERPOLATION" equiv-text="{{ timeAgo(session.lastActivityAt) }}"/> · signed in on <x id="INTERPOLATION_1" equiv-text="{{ formatDate(session.createdAt) }}"/> </target>
+      </trans-unit>
+      <trans-unit id="auth.sessions.empty" datatype="html">
+        <source>Aucune session active.</source>
+        <target>No active session.</target>
+      </trans-unit>
+      <trans-unit id="auth.callback.pending" datatype="html">
+        <source>Connexion en cours…</source>
+        <target>Signing in…</target>
+      </trans-unit>
+      <trans-unit id="auth.login.or" datatype="html">
+        <source>ou</source>
+        <target>or</target>
+      </trans-unit>
+      <trans-unit id="dashboard-load-error" datatype="html">
+        <source>Impossible de charger le tableau de bord.</source>
+        <target>Unable to load the dashboard.</target>
+      </trans-unit>
+      <trans-unit id="dashboard-title" datatype="html">
+        <source>Tableau de bord</source>
+        <target>Dashboard</target>
+      </trans-unit>
+      <trans-unit id="dashboard-description" datatype="html">
+        <source> Écoles, utilisateurs, corpus, traitements et alertes de la plateforme. </source>
+        <target> Schools, users, corpus, processing and alerts of the platform. </target>
+      </trans-unit>
+      <trans-unit id="dashboard-refresh" datatype="html">
+        <source>Actualiser</source>
+        <target>Refresh</target>
+      </trans-unit>
+      <trans-unit id="dashboard-retry" datatype="html">
+        <source>Réessayer</source>
+        <target>Retry</target>
+      </trans-unit>
+      <trans-unit id="dashboard-loading" datatype="html">
+        <source>Chargement du tableau de bord…</source>
+        <target>Loading the dashboard…</target>
+      </trans-unit>
+      <trans-unit id="dashboard-alerts" datatype="html">
+        <source>Alertes</source>
+        <target>Alerts</target>
+      </trans-unit>
+      <trans-unit id="dashboard-open" datatype="html">
+        <source>Ouvrir</source>
+        <target>Open</target>
+      </trans-unit>
+      <trans-unit id="dashboard-indexing" datatype="html">
+        <source> Traitement des documents </source>
+        <target> Document processing </target>
+      </trans-unit>
+      <trans-unit id="dashboard-indexing-unavailable" datatype="html">
+        <source>État d&apos;indexation indisponible.</source>
+        <target>Indexing status unavailable.</target>
+      </trans-unit>
+      <trans-unit id="dashboard-generated" datatype="html">
+        <source>Mis à jour le</source>
+        <target>Updated on</target>
+      </trans-unit>
+      <trans-unit id="dashboard-schools" datatype="html">
+        <source>Écoles</source>
+        <target>Schools</target>
+      </trans-unit>
+      <trans-unit id="dashboard-schools-detail" datatype="html">
+        <source><x id="active" equiv-text="d.schools.active"/> actives · <x id="blocked" equiv-text="d.schools.blocked"/> bloquées</source>
+        <target><x id="active" equiv-text="d.schools.active"/> active · <x id="blocked" equiv-text="d.schools.blocked"/> blocked</target>
+      </trans-unit>
+      <trans-unit id="dashboard-users" datatype="html">
+        <source>Utilisateurs</source>
+        <target>Users</target>
+      </trans-unit>
+      <trans-unit id="dashboard-users-detail" datatype="html">
+        <source><x id="active" equiv-text="d.users.active"/> actifs · <x id="suspended" equiv-text="d.users.suspended"/> suspendus</source>
+        <target><x id="active" equiv-text="d.users.active"/> active · <x id="suspended" equiv-text="d.users.suspended"/> suspended</target>
+      </trans-unit>
+      <trans-unit id="dashboard-spaces" datatype="html">
+        <source>Espaces</source>
+        <target>Spaces</target>
+      </trans-unit>
+      <trans-unit id="dashboard-spaces-detail" datatype="html">
+        <source><x id="archived" equiv-text="d.spaces.archived"/> archivés</source>
+        <target><x id="archived" equiv-text="d.spaces.archived"/> archived</target>
+      </trans-unit>
+      <trans-unit id="dashboard-documents" datatype="html">
+        <source>Documents</source>
+        <target>Documents</target>
+      </trans-unit>
+      <trans-unit id="dashboard-documents-empty" datatype="html">
+        <source>Aucun document</source>
+        <target>No documents</target>
+      </trans-unit>
+      <trans-unit id="dashboard-questions" datatype="html">
+        <source>Questions (7 jours)</source>
+        <target>Questions (7 days)</target>
+      </trans-unit>
+      <trans-unit id="dashboard-conversations-detail" datatype="html">
+        <source><x id="total" equiv-text="d.conversations.total"/> conversations au total</source>
+        <target><x id="total" equiv-text="d.conversations.total"/> conversations in total</target>
+      </trans-unit>
+      <trans-unit id="dashboard-reported" datatype="html">
+        <source>Réponses signalées</source>
+        <target>Reported answers</target>
+      </trans-unit>
+      <trans-unit id="dashboard-reported-detail" datatype="html">
+        <source><x id="recent" equiv-text="d.reportedAnswers.last7Days"/> ces 7 derniers jours</source>
+        <target><x id="recent" equiv-text="d.reportedAnswers.last7Days"/> in the last 7 days</target>
+      </trans-unit>
+      <trans-unit id="dashboard-indexed" datatype="html">
+        <source>Disponibles</source>
+        <target>Available</target>
+      </trans-unit>
+      <trans-unit id="dashboard-pending" datatype="html">
+        <source>En attente</source>
+        <target>Pending</target>
+      </trans-unit>
+      <trans-unit id="dashboard-processing" datatype="html">
+        <source>En traitement</source>
+        <target>Processing</target>
+      </trans-unit>
+      <trans-unit id="dashboard-failed" datatype="html">
+        <source>En erreur</source>
+        <target>Failed</target>
+      </trans-unit>
+      <trans-unit id="dashboard-deleted" datatype="html">
+        <source>Retirés</source>
+        <target>Removed</target>
+      </trans-unit>
+      <trans-unit id="dashboard-alert-reported" datatype="html">
+        <source><x id="count" equiv-text="alert.count"/> réponse(s) signalée(s) comme incorrecte(s) cette semaine.</source>
+        <target><x id="count" equiv-text="alert.count"/> answer(s) reported as incorrect this week.</target>
+      </trans-unit>
+      <trans-unit id="dashboard-alert-failed" datatype="html">
+        <source><x id="count" equiv-text="alert.count"/> document(s) n&apos;ont pas pu être indexés.</source>
+        <target><x id="count" equiv-text="alert.count"/> document(s) could not be indexed.</target>
+      </trans-unit>
+      <trans-unit id="dashboard-alert-blocked" datatype="html">
+        <source><x id="count" equiv-text="alert.count"/> école(s) bloquée(s).</source>
+        <target><x id="count" equiv-text="alert.count"/> blocked school(s).</target>
+      </trans-unit>
+      <trans-unit id="dashboard-alert-ai" datatype="html">
+        <source>Le service IA ne répond pas : l&apos;état d&apos;indexation est indisponible.</source>
+        <target>The AI service is not responding: the indexing status is unavailable.</target>
+      </trans-unit>
+      <trans-unit id="portal-home-title" datatype="html">
+        <source>Mon périmètre</source>
+        <target>My scope</target>
+      </trans-unit>
+      <trans-unit id="portal-home-description" datatype="html">
+        <source> Les écoles que vous administrez et les espaces que vous gérez. </source>
+        <target> The schools you administer and the spaces you manage. </target>
+      </trans-unit>
+      <trans-unit id="portal-home-schools" datatype="html">
+        <source>Écoles administrées</source>
+        <target>Administered schools</target>
+      </trans-unit>
+      <trans-unit id="portal-home-admin-tag" datatype="html">
+        <source>Administrateur</source>
+        <target>Administrator</target>
+      </trans-unit>
+      <trans-unit id="portal-home-school-hint" datatype="html">
+        <source>Espaces, membres et invitations</source>
+        <target>Spaces, members and invitations</target>
+      </trans-unit>
+      <trans-unit id="portal-home-spaces" datatype="html">
+        <source>Espaces gérés</source>
+        <target>Managed spaces</target>
+      </trans-unit>
+      <trans-unit id="portal-home-manager-tag" datatype="html">
+        <source>Gestionnaire</source>
+        <target>Manager</target>
+      </trans-unit>
+      <trans-unit id="invite.email" datatype="html">
+        <source>Adresse e-mail</source>
+        <target>E-mail address</target>
+      </trans-unit>
+      <trans-unit id="invite.emailInvalid" datatype="html">
+        <source> Renseignez une adresse e-mail valide. </source>
+        <target> Enter a valid e-mail address. </target>
+      </trans-unit>
+      <trans-unit id="invite.sent" datatype="html">
+        <source>Invitation envoyée à <x id="email" equiv-text="sent.email"/>. Elle expire le <x id="date" equiv-text="sent.expiresAt.toLocaleDateString()"/>.</source>
+        <target>Invitation sent to <x id="email" equiv-text="sent.email"/>. It expires on <x id="date" equiv-text="sent.expiresAt.toLocaleDateString()"/>.</target>
+      </trans-unit>
+      <trans-unit id="invitation.title" datatype="html">
+        <source>Invitation</source>
+        <target>Invitation</target>
+      </trans-unit>
+      <trans-unit id="invitation.pending" datatype="html">
+        <source>Acceptation de l’invitation…</source>
+        <target>Accepting the invitation…</target>
+      </trans-unit>
+      <trans-unit id="invitation.accepted" datatype="html">
+        <source> Bienvenue ! Tu as rejoint « <x id="INTERPOLATION" equiv-text="{{ schoolName() }}"/> ». </source>
+        <target> Welcome! You joined “<x id="INTERPOLATION" equiv-text="{{ schoolName() }}"/>” </target>
+      </trans-unit>
+      <trans-unit id="invitation.home" datatype="html">
+        <source> Aller à l’accueil </source>
+        <target> Go to the home page </target>
+      </trans-unit>
+      <trans-unit id="schools-list-empty" datatype="html">
+        <source>Aucune école enregistrée pour le moment.</source>
+        <target>No school registered yet.</target>
+      </trans-unit>
+      <trans-unit id="settings.password.INVALID_CREDENTIALS" datatype="html">
+        <source>Le mot de passe actuel est incorrect.</source>
+        <target>The current password is incorrect.</target>
+      </trans-unit>
+      <trans-unit id="spaces-assign-admin-title" datatype="html">
+        <source>Administrateur pour</source>
+        <target>Administrator for</target>
+      </trans-unit>
+      <trans-unit id="spaces-assign-admin-label" datatype="html">
+        <source>Choisir un administrateur</source>
+        <target>Choose an administrator</target>
+      </trans-unit>
+      <trans-unit id="spaces-admin-placeholder" datatype="html">
+        <source>Aucun administrateur</source>
+        <target>No administrator</target>
+      </trans-unit>
+      <trans-unit id="spaces-assign-admin-cancel" datatype="html">
+        <source>Annuler</source>
+        <target>Cancel</target>
+      </trans-unit>
+      <trans-unit id="spaces-assign-admin-submit" datatype="html">
+        <source>Assigner</source>
+        <target>Assign</target>
+      </trans-unit>
+      <trans-unit id="spaces-move-modal-title" datatype="html">
+        <source>Déplacer</source>
+        <target>Move</target>
+      </trans-unit>
+      <trans-unit id="spaces-move-hint" datatype="html">
+        <source> Choisissez un nouveau parent dans la même école. La racine, l&apos;espace lui-même et ses descendants sont exclus. </source>
+        <target> Choose a new parent in the same school. The root, the space itself and its descendants are excluded. </target>
+      </trans-unit>
+      <trans-unit id="spaces-move-parent-label" datatype="html">
+        <source>Nouveau parent</source>
+        <target>New parent</target>
+      </trans-unit>
+      <trans-unit id="spaces-move-parent-placeholder" datatype="html">
+        <source>Sélectionner un espace</source>
+        <target>Select a space</target>
+      </trans-unit>
+      <trans-unit id="spaces-move-cancel" datatype="html">
+        <source>Annuler</source>
+        <target>Cancel</target>
+      </trans-unit>
+      <trans-unit id="spaces-move-submit" datatype="html">
+        <source>Déplacer</source>
+        <target>Move</target>
+      </trans-unit>
+      <trans-unit id="spaces-create-admin" datatype="html">
+        <source>Administrateur (optionnel)</source>
+        <target>Administrator (optional)</target>
+      </trans-unit>
+      <trans-unit id="spaces-create-admin-partial-error" datatype="html">
+        <source>Espace créé, mais l&apos;administrateur n&apos;a pas pu être assigné.</source>
+        <target>Space created, but the administrator could not be assigned.</target>
+      </trans-unit>
+      <trans-unit id="spaces-assign-admin-error" datatype="html">
+        <source>Impossible d&apos;assigner l&apos;administrateur.</source>
+        <target>Unable to assign the administrator.</target>
+      </trans-unit>
+      <trans-unit id="spaces-remove-admin-error" datatype="html">
+        <source>Impossible de retirer l&apos;administrateur.</source>
+        <target>Unable to remove the administrator.</target>
+      </trans-unit>
+      <trans-unit id="spaces-move-error" datatype="html">
+        <source>Impossible de déplacer l&apos;espace.</source>
+        <target>Unable to move the space.</target>
+      </trans-unit>
+      <trans-unit id="spaces-add-child-title" datatype="html">
+        <source>Ajouter un sous-espace</source>
+        <target>Add a sub-space</target>
+      </trans-unit>
+      <trans-unit id="spaces-add-admin-title" datatype="html">
+        <source>Assigner un administrateur</source>
+        <target>Assign an administrator</target>
+      </trans-unit>
+      <trans-unit id="spaces-remove-admin-title" datatype="html">
+        <source>Retirer l&apos;administrateur</source>
+        <target>Remove the administrator</target>
+      </trans-unit>
+      <trans-unit id="spaces-move-title" datatype="html">
+        <source>Déplacer le sous-arbre</source>
+        <target>Move the subtree</target>
+      </trans-unit>
+      <trans-unit id="spaces-no-admin" datatype="html">
+        <source>Pas d&apos;admin</source>
+        <target>No admin</target>
+      </trans-unit>
+      <trans-unit id="spaces-admin-inherited" datatype="html">
+        <source>Hérité · <x id="label" equiv-text="label"/></source>
+        <target>Inherited · <x id="label" equiv-text="label"/></target>
+      </trans-unit>
+      <trans-unit id="error.MEDIA_DUPLICATE" datatype="html">
+        <source>Ce fichier existe déjà dans cet espace.</source>
+        <target>This file already exists in this space.</target>
+      </trans-unit>
+      <trans-unit id="error.MEDIA_INFECTED" datatype="html">
+        <source>Ce fichier a été bloqué par l’antivirus.</source>
+        <target>This file was blocked by the antivirus.</target>
+      </trans-unit>
+      <trans-unit id="error.VIRUS_SCAN_UNAVAILABLE" datatype="html">
+        <source>L’antivirus est indisponible. Réessaie plus tard.</source>
+        <target>The antivirus is unavailable. Try again later.</target>
+      </trans-unit>
+      <trans-unit id="error.MEDIA_ACCESS_FORBIDDEN" datatype="html">
+        <source>Tu n’as pas accès aux documents de cet espace.</source>
+        <target>You do not have access to the documents of this space.</target>
+      </trans-unit>
+      <trans-unit id="error.MEDIA_NOT_FOUND" datatype="html">
+        <source>Document introuvable.</source>
+        <target>Document not found.</target>
+      </trans-unit>
+      <trans-unit id="error.INVALID_MEDIA" datatype="html">
+        <source>Ce fichier ne peut pas être importé.</source>
+        <target>This file cannot be imported.</target>
+      </trans-unit>
+      <trans-unit id="error.SPACE_ACCESS_FORBIDDEN" datatype="html">
+        <source>Tu n’as pas accès à cet espace.</source>
+        <target>You do not have access to this space.</target>
+      </trans-unit>
+      <trans-unit id="error.SPACE_MANAGEMENT_FORBIDDEN" datatype="html">
+        <source>Tu ne gères pas cet espace.</source>
+        <target>You do not manage this space.</target>
+      </trans-unit>
+      <trans-unit id="error.SPACE_MEMBER_NOT_IN_SCHOOL" datatype="html">
+        <source>Cette personne n’est pas membre actif de l’école.</source>
+        <target>This person is not an active member of the school.</target>
+      </trans-unit>
+      <trans-unit id="error.SCHOOL_EMAIL_DOMAIN_NOT_ALLOWED" datatype="html">
+        <source>Cette adresse n’appartient pas aux domaines autorisés de l’école.</source>
+        <target>This address is not in the school's allowed domains.</target>
+      </trans-unit>
+      <trans-unit id="error.CONVERSATION_NOT_FOUND" datatype="html">
+        <source>Conversation introuvable.</source>
+        <target>Conversation not found.</target>
+      </trans-unit>
+      <trans-unit id="error.CHAT_MESSAGE_NOT_FOUND" datatype="html">
+        <source>Message introuvable.</source>
+        <target>Message not found.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
