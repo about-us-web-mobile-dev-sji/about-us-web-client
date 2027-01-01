@@ -15,7 +15,16 @@ import { AuthFacade } from '../../../features/auth';
 import { LOGIN_PATH } from '../../../features/auth/application/auth-navigation';
 import { NotifyService } from '../../notifications/notify.service';
 import { PortalScopeFacade } from '../../../features/portal/application/portal-scope.facade';
-import { SpaceNavStore } from '../space-nav.store';
+import { SpaceNavStore, type SpaceNav } from '../space-nav.store';
+
+/** Entrée de la barre : icône SVG (`icon`) ou PrimeIcons (`pi`). */
+interface NavItem {
+  icon?: string;
+  pi?: string;
+  label: string;
+  route: string;
+  opensSpace?: boolean;
+}
 
 @Component({
   selector: 'app-admin-layout',
@@ -47,22 +56,55 @@ export class AdminLayout {
     { icon: 'list', label: 'Logs', route: '/s/events', opensSpace: true, superAdminOnly: true },
   ];
   private readonly scope = inject(PortalScopeFacade);
-  /** Onglets de l'espace ouvert par un gérant, affichés dans cette barre. */
-  readonly spaceNav = inject(SpaceNavStore).nav;
+  private readonly spaceNav = inject(SpaceNavStore);
   /** Super-administrateur ou administrateur d'au moins une école ; sinon gérant d'espace seulement. */
   readonly schoolAdmin = computed(() => this.auth.isSuperAdmin() || this.scope.administeredSchools().length > 0);
-  /** Administrateurs d'école et gestionnaires ne voient que ce qui les concerne. */
-  readonly navGroups = computed(() => {
+  /** Gérant d'espace seulement : ni super-administrateur, ni administrateur d'école. */
+  readonly managerOnly = computed(() => !this.schoolAdmin() && this.scope.managedStandardSpaces().length > 0);
+
+  /** Onglets d'un espace : Sous-espaces, Ressources et ses membres. */
+  private spaceItems(nav: SpaceNav, withSubspaces: boolean): NavItem[] {
+    const base = `/s/spaces/${nav.spaceId}`;
+    return [
+      ...(withSubspaces ? [{ pi: 'pi pi-sitemap', label: 'Sous-espaces', route: `${base}/subspaces` }] : []),
+      { pi: 'pi pi-folder', label: 'Ressources', route: `${base}/resources` },
+      { pi: 'pi pi-users', label: nav.membersLabel, route: `${base}/members` },
+    ];
+  }
+
+  /**
+   * Administrateurs d'école et gestionnaires ne voient que ce qui les concerne.
+   * Le gérant a une barre à lui, la même sur toutes ses pages : Accueil, les onglets
+   * de son espace (le dernier ouvert, sinon le premier qu'il gère), Recherche.
+   */
+  readonly navGroups = computed<{ label: string; items: NavItem[] }[]>(() => {
     const superAdmin = this.auth.isSuperAdmin();
     const schoolAdmin = this.schoolAdmin();
-    return [
+    const item = (route: string) => this.allNavItems.find((i) => i.route === route)!;
+
+    if (this.managerOnly()) {
+      const first = this.scope.managedStandardSpaces()[0];
+      const nav = this.spaceNav.last() ?? { spaceId: first.id, title: first.name, membersLabel: 'Membres' };
+      return [
+        {
+          label: 'Navigation',
+          items: [item('/s/home'), ...this.spaceItems(nav, true), item('/s/search')],
+        },
+      ];
+    }
+
+    const groups: { label: string; items: NavItem[] }[] = [
       {
         label: 'Navigation',
         items: this.allNavItems.filter(
-          (item) => (!item.superAdminOnly || superAdmin) && (!('schoolAdminOnly' in item) || schoolAdmin),
+          (i) => (!i.superAdminOnly || superAdmin) && (!('schoolAdminOnly' in i) || schoolAdmin),
         ),
       },
     ];
+    // Un administrateur d'école qui gère aussi un espace ailleurs : ses onglets, le temps de la visite.
+    const current = this.spaceNav.current();
+    if (current) groups.push({ label: current.title, items: this.spaceItems(current, true) });
+    return groups;
   });
   readonly initials = computed(
     () =>
@@ -96,6 +138,7 @@ export class AdminLayout {
   async logout(): Promise<void> {
     try {
       await this.auth.logout();
+      this.spaceNav.reset();
     } catch (error) {
       this.notify.fromError(error, 'Déconnexion impossible');
       return;

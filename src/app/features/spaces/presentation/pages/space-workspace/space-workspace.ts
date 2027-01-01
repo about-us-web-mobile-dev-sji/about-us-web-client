@@ -144,19 +144,17 @@ export class SpaceWorkspace {
     ];
   });
 
-  /** Le gérant voit les onglets de son espace dans la barre principale. */
+  /** Le gérant voit les onglets de son espace dans la barre principale (AdminLayout). */
   private readonly navStore = inject(SpaceNavStore);
   private readonly publishNav = effect(() => {
-    this.navStore.nav.set(
-      this.managerView()
-        ? {
-            title: this.space()?.name ?? 'Mon espace',
-            items: this.tabs().map((tab) => ({ icon: tab.icon, label: tab.label, route: tab.path })),
-          }
-        : null,
-    );
+    if (!this.managerView()) return;
+    this.navStore.open({
+      spaceId: this.spaceId(),
+      title: this.space()?.name ?? 'Mon espace',
+      membersLabel: this.space()?.memberDesignation?.plural || 'Membres',
+    });
   });
-  private readonly clearNav = inject(DestroyRef).onDestroy(() => this.navStore.nav.set(null));
+  private readonly clearNav = inject(DestroyRef).onDestroy(() => this.navStore.leave());
 
   /** Recharge quand on passe d'un espace à un autre (fil d'Ariane, sous-espaces) : le composant est réutilisé. */
   private readonly loadPath = effect(() => {
