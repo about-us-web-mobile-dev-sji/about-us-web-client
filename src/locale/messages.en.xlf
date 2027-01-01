@@ -1243,6 +1243,22 @@
         <source>Trop de tentatives. Patiente un instant avant de réessayer.</source>
         <target>Too many attempts. Please wait a moment before trying again.</target>
       </trans-unit>
+      <trans-unit id="spaces-language-fr" datatype="html">
+        <source>Français</source>
+        <target>French</target>
+      </trans-unit>
+      <trans-unit id="spaces-language-en" datatype="html">
+        <source>Anglais</source>
+        <target>English</target>
+      </trans-unit>
+      <trans-unit id="spaces-create-language-inherit" datatype="html">
+        <source>Comme l'espace parent</source>
+        <target>Same as the parent space</target>
+      </trans-unit>
+      <trans-unit id="spaces-create-language" datatype="html">
+        <source>Langue des documents</source>
+        <target>Document language</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

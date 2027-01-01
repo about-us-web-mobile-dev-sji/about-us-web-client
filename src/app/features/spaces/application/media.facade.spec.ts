@@ -46,4 +46,53 @@ describe('MediaFacade', () => {
     request.flush(null);
     await removal;
   });
+
+  it('liste les documents d’un espace avec la recherche', async () => {
+    const list = facade.list('s1', '  règlement ');
+    const request = http.expectOne((r) => r.url === '/api/mediatheque');
+    expect(request.request.params.get('espaceId')).toBe('s1');
+    expect(request.request.params.get('search')).toBe('règlement');
+    request.flush({ items: [{ id: 'm1' }] });
+    expect(await list).toEqual([{ id: 'm1' }]);
+  });
+
+  it('réunit les documents des espaces parents, du plus proche au plus lointain', async () => {
+    const inherited = facade.listInherited('child');
+    http.expectOne('/api/spaces/child/path').flush([
+      { id: 'root', name: 'École', depth: 0 },
+      { id: 'parent', name: 'Licence', depth: 1 },
+      { id: 'child', name: 'L1', depth: 2 },
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    http.expectOne((r) => r.url === '/api/mediatheque' && r.params.get('espaceId') === 'parent').flush({ items: [{ id: 'p1' }] });
+    http
+      .expectOne((r) => r.url === '/api/mediatheque' && r.params.get('espaceId') === 'root')
+      .flush({ code: 'MEDIA_ACCESS_FORBIDDEN' }, { status: 403, statusText: 'Forbidden' });
+
+    expect(await inherited).toEqual([{ spaceId: 'parent', spaceName: 'Licence', items: [{ id: 'p1' }] }]);
+  });
+
+  it('envoie un fichier local en base64 dans l’espace', async () => {
+    const pending = facade.addLocal('s1', 'Règlement', 'pdf', new File(['%PDF'], 'r.pdf', { type: 'application/pdf' }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const request = http.expectOne('/api/mediatheque/import-local');
+    expect(request.request.body).toEqual({
+      nom: 'Règlement',
+      categorie: 'pdf',
+      fileName: 'r.pdf',
+      mimeType: 'application/pdf',
+      contentBase64: btoa('%PDF'),
+      espaceId: 's1',
+    });
+    request.flush({});
+    await pending;
+  });
+
+  it('laisse l’API télécharger un document importé par URL', async () => {
+    const pending = facade.addFromUrl('s1', 'Guide', 'pdf', 'https://exemple.org/guide.pdf');
+    const request = http.expectOne('/api/mediatheque/import-url');
+    expect(request.request.body).toEqual({ nom: 'Guide', categorie: 'pdf', sourceUrl: 'https://exemple.org/guide.pdf', espaceId: 's1' });
+    request.flush({});
+    await pending;
+  });
 });
