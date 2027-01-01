@@ -24,7 +24,7 @@ import { errorCodeOf } from '../../../../../core/errors/app-error';
 import { errorMessage } from '../../../../../core/i18n/error-messages';
 import { InviteMemberDialog } from '../../components/invite-member-dialog/invite-member-dialog';
 import { UserChip } from '../../../../../shared/components/user-chip/user-chip';
-import { BulkBar, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
+import { BulkMenu, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
 import { SchoolFacade } from '../../../application/school.facade';
 import { SchoolMembershipFacade } from '../../../application/school-membership.facade';
 import {
@@ -68,7 +68,7 @@ const ERROR_OVERRIDES: Readonly<Record<string, string>> = {
     TagModule,
     UserChip,
     InviteMemberDialog,
-    BulkBar,
+    BulkMenu,
   ],
   providers: [ConfirmationService],
   templateUrl: './school-invitations-page.html',
@@ -123,6 +123,10 @@ export class SchoolInvitationsPage implements OnInit {
   readonly canBulk = computed(() => !this.spaceMode());
   readonly resendable = computed(() => this.selected().filter((i) => canResendInvitation(i.status)));
   readonly cancellable = computed(() => this.selected().filter((i) => canCancelInvitation(i.status)));
+  readonly bulkItems = computed<MenuItem[]>(() => [
+    { label: `Renvoyer (${this.resendable().length})`, icon: 'pi pi-send', disabled: !this.resendable().length, command: () => void this.bulkResend() },
+    { label: `Annuler (${this.cancellable().length})`, icon: 'pi pi-times', styleClass: 'au-menu-danger', disabled: !this.cancellable().length, command: () => this.confirmBulkCancel() },
+  ]);
 
   async bulkResend(): Promise<void> {
     const items = this.resendable();

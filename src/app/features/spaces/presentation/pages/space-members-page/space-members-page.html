@@ -21,10 +21,6 @@
     </p-message>
   }
 
-  <app-bulk-bar [count]="selected().length" [busy]="bulkBusy()" (clear)="selected.set([])">
-    <p-button label="Retirer de l’espace" icon="pi pi-user-minus" size="small" severity="danger" [outlined]="true" [disabled]="bulkBusy()" (onClick)="confirmBulkRemove()" />
-  </app-bulk-bar>
-
   <p-card class="au-flush" aria-label="Membres de l'espace">
     <p-table [value]="members()" dataKey="userId" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '40rem' }">
       <ng-template #header>
@@ -33,7 +29,9 @@
           <th>Membre</th>
           <th>Rôle</th>
           <th>Ajouté le</th>
-          <th class="au-col-actions"><span class="sr-only">Actions</span></th>
+          <th class="au-col-actions">
+            <app-bulk-menu [count]="selected().length" [busy]="bulkBusy()" [items]="bulkItems()" (clear)="selected.set([])" />
+          </th>
         </tr>
       </ng-template>
       <ng-template #body let-member>

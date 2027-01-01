@@ -51,14 +51,6 @@
     </p-message>
   }
 
-  @if (fullView()) {
-    <app-bulk-bar [count]="selected().length" [busy]="bulkBusy()" (clear)="selected.set([])">
-      <p-button label="Suspendre ({{ toSuspend().length }})" icon="pi pi-pause" size="small" [outlined]="true" [disabled]="!toSuspend().length || bulkBusy()" (onClick)="bulkSuspend()" />
-      <p-button label="Lever la suspension ({{ toReinstate().length }})" icon="pi pi-play" size="small" [outlined]="true" [disabled]="!toReinstate().length || bulkBusy()" (onClick)="bulkReinstate()" />
-      <p-button label="Retirer de l'école ({{ toRevoke().length }})" icon="pi pi-user-minus" size="small" severity="danger" [outlined]="true" [disabled]="!toRevoke().length || bulkBusy()" (onClick)="confirmBulkRevoke()" />
-    </app-bulk-bar>
-  }
-
   <p-card class="au-flush" aria-label="Liste des membres">
     <p-table [value]="members()" dataKey="user.id" [rowSelectable]="rowSelectable" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '44rem' }">
       <ng-template #header>
@@ -72,6 +64,9 @@
             <th>Statut</th>
             <th>Ajouté par</th>
             <th>Depuis le</th>
+            <th class="au-col-actions">
+              <app-bulk-menu [count]="selected().length" [busy]="bulkBusy()" [items]="bulkItems()" (clear)="selected.set([])" />
+            </th>
           }
         </tr>
       </ng-template>
@@ -95,12 +90,13 @@
             <td><p-tag [value]="statusLabel(member.status)" [severity]="statusSeverity(member.status)" /></td>
             <td><app-user-chip [user]="member.grantedBy" size="sm" /></td>
             <td class="au-num">{{ member.grantedAt ? (member.grantedAt | date: 'dd/MM/yyyy') : '—' }}</td>
+            <td class="au-col-actions"></td>
           }
         </tr>
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="6" class="p-8 text-center text-muted-color">
+          <td colspan="7" class="p-8 text-center text-muted-color">
             {{ search() ? 'Aucun membre ne correspond à cette recherche.' : 'Aucun membre dans cette catégorie.' }}
           </td>
         </tr>

@@ -48,11 +48,6 @@
     </p-message>
   }
 
-  <app-bulk-bar [count]="selected().length" [busy]="bulkBusy()" (clear)="selected.set([])">
-    <p-button label="Activer ({{ toActivate().length }})" icon="pi pi-check" size="small" [outlined]="true" [disabled]="!toActivate().length || bulkBusy()" (onClick)="bulkStatus(Status.ACTIVE)" />
-    <p-button label="Suspendre ({{ toSuspend().length }})" icon="pi pi-ban" size="small" severity="danger" [outlined]="true" [disabled]="!toSuspend().length || bulkBusy()" (onClick)="bulkStatus(Status.SUSPENDED)" />
-  </app-bulk-bar>
-
   <p-card class="au-flush" aria-label="Liste des utilisateurs">
     <p-table [value]="facade.users.data()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="facade.users.loading()" [tableStyle]="{ 'min-width': '44rem' }">
       <ng-template #header>
@@ -61,7 +56,9 @@
           <th>Utilisateur</th>
           <th>E-mail</th>
           <th>Statut</th>
-          <th class="au-col-actions"><span class="sr-only">Actions</span></th>
+          <th class="au-col-actions">
+            <app-bulk-menu [count]="selected().length" [busy]="bulkBusy()" [items]="bulkItems()" (clear)="selected.set([])" />
+          </th>
         </tr>
       </ng-template>
       <ng-template #body let-user>

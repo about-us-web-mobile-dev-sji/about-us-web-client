@@ -57,11 +57,6 @@
     </p-message>
   }
 
-  <app-bulk-bar [count]="selected().length" [busy]="bulkBusy()" (clear)="selected.set([])">
-    <p-button label="Renvoyer ({{ resendable().length }})" icon="pi pi-send" size="small" [outlined]="true" [disabled]="!resendable().length || bulkBusy()" (onClick)="bulkResend()" />
-    <p-button label="Annuler ({{ cancellable().length }})" icon="pi pi-times" size="small" severity="danger" [outlined]="true" [disabled]="!cancellable().length || bulkBusy()" (onClick)="confirmBulkCancel()" />
-  </app-bulk-bar>
-
   <p-card class="au-flush" aria-label="Liste des invitations">
     <p-table [value]="invitations()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '52rem' }">
       <ng-template #header>
@@ -74,7 +69,13 @@
           <th>Invité par</th>
           <th>Envoyée le</th>
           <th>Expire / acceptée le</th>
-          <th class="au-col-actions"><span class="sr-only">Actions</span></th>
+          <th class="au-col-actions">
+            @if (canBulk()) {
+              <app-bulk-menu [count]="selected().length" [busy]="bulkBusy()" [items]="bulkItems()" (clear)="selected.set([])" />
+            } @else {
+              <span class="sr-only">Actions</span>
+            }
+          </th>
         </tr>
       </ng-template>
       <ng-template #body let-invitation>

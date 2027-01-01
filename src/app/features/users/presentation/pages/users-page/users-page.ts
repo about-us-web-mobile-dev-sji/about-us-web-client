@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
-import { BulkBar, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
+import { BulkMenu, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { UsersFacade } from '../../../application/users.facade';
 import { User, UserStatus } from '../../../domain/models/user.model';
@@ -36,7 +36,7 @@ import { InputIconModule } from 'primeng/inputicon';
     MessageModule,
     IconFieldModule,
     InputIconModule,
-    BulkBar,
+    BulkMenu,
   ]
 })
 export class UsersPage implements OnInit {
@@ -46,7 +46,10 @@ export class UsersPage implements OnInit {
   // ---------- Actions groupées : activer ou suspendre plusieurs comptes ----------
   readonly selected = signal<User[]>([]);
   readonly bulkBusy = signal(false);
-  readonly Status = UserStatus;
+  readonly bulkItems = computed<MenuItem[]>(() => [
+    { label: `Activer (${this.toActivate().length})`, icon: 'pi pi-check', disabled: !this.toActivate().length, command: () => void this.bulkStatus(UserStatus.ACTIVE) },
+    { label: `Suspendre (${this.toSuspend().length})`, icon: 'pi pi-ban', styleClass: 'au-menu-danger', disabled: !this.toSuspend().length, command: () => void this.bulkStatus(UserStatus.SUSPENDED) },
+  ]);
   readonly toActivate = computed(() => this.selected().filter((u) => u.status !== UserStatus.ACTIVE));
   readonly toSuspend = computed(() => this.selected().filter((u) => u.status !== UserStatus.SUSPENDED));
 

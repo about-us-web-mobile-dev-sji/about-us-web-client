@@ -11,7 +11,7 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { UserChip } from '../../../../../shared/components/user-chip/user-chip';
-import { BulkBar, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
+import { BulkMenu, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
 import { userLabel } from '../../../../../shared/users/user-summary';
 import { SpaceFacade } from '../../../application/space.facade';
 import { SpaceMembershipRole, type SpaceMembersPage as MembersResult, type SpaceMembership } from '../../../domain/models/space.model';
@@ -21,7 +21,7 @@ import { SpaceWorkspace } from '../space-workspace/space-workspace';
 /** Onglet « Membres » d'un espace : liste paginée, ajout depuis les membres de l'école, retrait. */
 @Component({
   selector: 'app-space-members-page',
-  imports: [ButtonModule, CardModule, ConfirmDialogModule, MenuModule, MessageModule, PaginatorModule, TableModule, TagModule, UserChip, AddSpaceMemberDialog, BulkBar],
+  imports: [ButtonModule, CardModule, ConfirmDialogModule, MenuModule, MessageModule, PaginatorModule, TableModule, TagModule, UserChip, AddSpaceMemberDialog, BulkMenu],
   providers: [ConfirmationService],
   templateUrl: './space-members-page.html',
 })
@@ -50,6 +50,9 @@ export class SpaceMembersPage implements OnInit {
   // ---------- Actions groupées : retirer plusieurs membres de l'espace ----------
   readonly selected = signal<SpaceMembership[]>([]);
   readonly bulkBusy = signal(false);
+  readonly bulkItems = computed<MenuItem[]>(() => [
+    { label: `Retirer de l’espace (${this.selected().length})`, icon: 'pi pi-user-minus', styleClass: 'au-menu-danger', command: () => this.confirmBulkRemove() },
+  ]);
 
   confirmBulkRemove(): void {
     const items = this.selected();

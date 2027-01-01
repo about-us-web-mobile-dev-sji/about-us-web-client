@@ -8,7 +8,7 @@ import { map } from 'rxjs';
 import { ConfirmationService, MenuItem } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
-import { BulkBar, bulkSummary, runBulk, type BulkResult } from '../../../../../shared/components/bulk-bar/bulk-bar';
+import { BulkMenu, bulkSummary, runBulk, type BulkResult } from '../../../../../shared/components/bulk-bar/bulk-bar';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -49,7 +49,7 @@ type RoleFilter = 'ALL' | SchoolMemberRole;
     TagModule,
     UserChip,
     InviteMemberDialog,
-    BulkBar,
+    BulkMenu,
     ConfirmDialogModule,
   ],
   providers: [ConfirmationService],
@@ -106,6 +106,12 @@ export class SchoolMembersPage implements OnInit {
   readonly toSuspend = computed(() => this.eligible().filter((m) => m.status === 'ACTIVE'));
   readonly toReinstate = computed(() => this.eligible().filter((m) => m.status === 'SUSPENDED'));
   readonly toRevoke = computed(() => this.eligible());
+  readonly bulkItems = computed<MenuItem[]>(() => [
+    { label: `Suspendre (${this.toSuspend().length})`, icon: 'pi pi-pause', disabled: !this.toSuspend().length, command: () => void this.bulkSuspend() },
+    { label: `Lever la suspension (${this.toReinstate().length})`, icon: 'pi pi-play', disabled: !this.toReinstate().length, command: () => void this.bulkReinstate() },
+    { separator: true },
+    { label: `Retirer de l'école (${this.toRevoke().length})`, icon: 'pi pi-user-minus', styleClass: 'au-menu-danger', disabled: !this.toRevoke().length, command: () => this.confirmBulkRevoke() },
+  ]);
 
   async bulkSuspend(): Promise<void> {
     await this.runMemberBulk(this.toSuspend(), (m) => this.membershipFacade.suspendMember(this.schoolId(), m.user.id), 'suspendu');
