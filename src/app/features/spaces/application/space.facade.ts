@@ -2,6 +2,10 @@ import { Injectable, inject, signal } from '@angular/core';
 import { SpaceService } from './space.service';
 import { SchoolFacade } from '../../school/application/school.facade';
 import { SchoolMembershipFacade } from '../../school/application/school-membership.facade';
+import { MembershipStatus } from '../../school/domain/models/school-membership.model';
+
+/** Garde-fou : 10 pages de 100 membres. */
+const MAX_MEMBER_PAGES = 10;
 import { userLabel, type UserSummary } from '../../../shared/users/user-summary';
 import type {
   ArchiveSpaceCommand,
@@ -137,10 +141,18 @@ export class SpaceFacade {
    * contrairement à GET /users (super-administrateur seulement).
    */
   async listActiveMembersForSchool(schoolId: string): Promise<UserSummary[]> {
-    const page = await this.schoolMembers.listMembers(schoolId, { status: 'ACTIVE', page: 1, limit: 100 });
-    return page.items
-      .filter((member) => member.status === null || member.status === 'ACTIVE')
-      .map((member) => member.user);
+    // L'API renvoie au plus 100 membres par page : parcourir toutes les pages.
+    const members: UserSummary[] = [];
+    for (let page = 1, totalPages = 1; page <= totalPages && page <= MAX_MEMBER_PAGES; page++) {
+      const result = await this.schoolMembers.listMembers(schoolId, { status: MembershipStatus.ACTIVE, page, limit: 100 });
+      totalPages = result.totalPages;
+      members.push(
+        ...result.items
+          .filter((member) => member.status === null || member.status === MembershipStatus.ACTIVE)
+          .map((member) => member.user),
+      );
+    }
+    return members;
   }
 
   formatUserLabel(user: UserSummary): string {

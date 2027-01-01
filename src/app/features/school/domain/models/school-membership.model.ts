@@ -3,6 +3,7 @@ import type { UserSummary } from '../../../../shared/users/user-summary';
 export enum MembershipStatus {
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
+  SUSPENDED = 'SUSPENDED',
   REVOKED = 'REVOKED',
 }
 
@@ -24,7 +25,7 @@ export interface SchoolMember {
 export interface MemberListQuery {
   role?: SchoolMemberRole;
   /** Filtre serveur sur le statut de l'adhésion (ex. ACTIVE). */
-  status?: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'REVOKED';
+  status?: MembershipStatus;
   /** Nom ou e-mail (200 caractères max). */
   search?: string;
   page: number;

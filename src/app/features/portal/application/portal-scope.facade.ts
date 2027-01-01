@@ -11,6 +11,7 @@ export class PortalScopeFacade {
   private readonly repository = inject(HttpPortalScopeRepository);
   private loading: Promise<void> | null = null;
   private loadedFor: string | null = null;
+  private generation = 0;
 
   readonly managedSpaces = signal<ManagedSpace[]>([]);
   readonly loaded = signal(false);
@@ -18,19 +19,36 @@ export class PortalScopeFacade {
   readonly managedStandardSpaces = computed(() => this.managedSpaces().filter((s) => s.kind !== 'SCHOOL_ROOT'));
   readonly hasScope = computed(() => this.managedSpaces().length > 0);
 
-  /** Charge le périmètre de l'utilisateur ; recharge quand un autre utilisateur se connecte. */
+  /**
+   * Charge le périmètre de l'utilisateur ; recharge quand un autre utilisateur se connecte
+   * ou quand `force` est demandé (ex. après une invitation d'administrateur acceptée).
+   * Seule la dernière demande écrit le résultat ; un échec garde le périmètre connu et
+   * permet de réessayer au prochain appel.
+   */
   load(userId: string, force = false): Promise<void> {
     if (this.loading && !force && this.loadedFor === userId) return this.loading;
+    const generation = ++this.generation;
+    const sameUser = this.loadedFor === userId;
     this.loadedFor = userId;
-    this.loading = this.repository
+    const request = this.repository
       .managedSpaces()
-      .then((spaces) => this.managedSpaces.set(spaces))
-      .catch(() => this.managedSpaces.set([]))
-      .finally(() => this.loaded.set(true));
-    return this.loading;
+      .then((spaces) => {
+        if (generation === this.generation) this.managedSpaces.set(spaces);
+      })
+      .catch(() => {
+        if (generation !== this.generation) return;
+        if (!sameUser) this.managedSpaces.set([]);
+        this.loading = null;
+      })
+      .finally(() => {
+        if (generation === this.generation) this.loaded.set(true);
+      });
+    this.loading = request;
+    return request;
   }
 
   reset(): void {
+    this.generation++;
     this.loading = null;
     this.loadedFor = null;
     this.loaded.set(false);

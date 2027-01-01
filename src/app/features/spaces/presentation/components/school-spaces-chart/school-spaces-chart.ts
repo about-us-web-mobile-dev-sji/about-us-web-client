@@ -274,7 +274,7 @@ export class SchoolSpacesChart {
       await this.spaceFacade.removeManager(space.id);
       await this.loadTree(this.schoolId());
     } catch (error) {
-      // Le message de l'API dit pourquoi (ex. personne hors de l'école, gérant déjà en place).
+      // Le message de l'API dit pourquoi (ex. aucun gestionnaire à retirer, droits insuffisants).
       this.notify.fromError(error, $localize`:@@spaces-remove-admin-error:Impossible de retirer l'administrateur.`);
     } finally {
       this.isAssigningManager.set(false);
@@ -664,8 +664,11 @@ export class SchoolSpacesChart {
   private async loadUsers(schoolId: string): Promise<void> {
     try {
       const users = await this.spaceFacade.listActiveMembersForSchool(schoolId);
+      // L'école affichée a pu changer pendant le chargement : ignorer une réponse périmée.
+      if (schoolId !== this.schoolId()) return;
       this.userOptions.set(users.map((user) => this.toUserOption(user)));
     } catch {
+      if (schoolId !== this.schoolId()) return;
       this.userOptions.set([]);
       this.notifyActionError(
         $localize`:@@spaces-load-members-error:Impossible de charger les membres de l'école.`,
