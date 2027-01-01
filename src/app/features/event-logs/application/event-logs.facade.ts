@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { EventLog } from '../domain/models/event-log.model';
+import { AuditChainVerification, EventLog } from '../domain/models/event-log.model';
 import { HttpEventLogRepository } from '../infrastructure/repositories/http-event-log.repository';
 import type { EventLogListQuery } from '../infrastructure/repositories/http-event-log.repository';
 
@@ -32,6 +32,18 @@ export class EventLogsFacade {
       this.error.set(this.getRequestError(error));
     } finally {
       this.isLoading.set(false);
+    }
+  }
+
+  readonly isVerifying = signal(false);
+
+  /** Recalcule la chaîne des journaux côté serveur ; lève l'erreur d'appel telle quelle. */
+  async verifyChain(): Promise<AuditChainVerification> {
+    this.isVerifying.set(true);
+    try {
+      return await this.repository.verifyChain();
+    } finally {
+      this.isVerifying.set(false);
     }
   }
 

@@ -11,3 +11,9 @@ export interface EventLog {
   payload: Record<string, unknown>;
   occurredAt: string;
 }
+/** Résultat de GET /event-logs/verify : intégrité de la chaîne d'audit (non-répudiation, §4.5). */
+export interface AuditChainVerification {
+  valid: boolean;
+  checked: number;
+  brokenAt: { id: string; sequence: number | null } | null;
+}

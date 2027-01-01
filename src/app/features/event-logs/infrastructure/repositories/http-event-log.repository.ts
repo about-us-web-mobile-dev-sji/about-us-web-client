@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../../../core/config/api.config';
-import { EventLog } from '../../domain/models/event-log.model';
+import { AuditChainVerification, EventLog } from '../../domain/models/event-log.model';
 
 export interface EventLogListQuery {
   entityType?: string;
@@ -39,6 +39,10 @@ export class HttpEventLogRepository {
 
   findById(id: string): Promise<EventLog> {
     return firstValueFrom(this.http.get<EventLog>(`${this.baseUrl}/event-logs/${id}`));
+  }
+
+  verifyChain(): Promise<AuditChainVerification> {
+    return firstValueFrom(this.http.get<AuditChainVerification>(`${this.baseUrl}/event-logs/verify`));
   }
 
   findByAggregate(entityType: string, entityId: string): Promise<EventLog[]> {
