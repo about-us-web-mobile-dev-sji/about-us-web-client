@@ -44,3 +44,28 @@ function toWebpFileName(fileName: string): string {
   const base = fileName.replace(/\.[^.]+$/, '').trim() || 'image';
   return `${base}.webp`;
 }
+
+const AS_IS_TYPES = new Set(['image/heic', 'image/heif']);
+
+/**
+ * Prépare une photo avant l'envoi : JPEG et PNG sont convertis en WebP (plus légers)
+ * quand le navigateur sait le faire ; les photos HEIC / HEIF (iPhone), que les
+ * navigateurs ne décodent pas, partent telles quelles, comme toute image qu'on ne
+ * peut pas convertir. Le serveur accepte JPEG, PNG, HEIC, HEIF et WebP (§4.1).
+ */
+export async function preparePhoto(file: File): Promise<File> {
+  const type = photoType(file);
+  if (AS_IS_TYPES.has(type)) return type === file.type ? file : new File([file], file.name, { type });
+  try {
+    return await convertImageToWebp(file, file.name);
+  } catch {
+    return file;
+  }
+}
+
+/** Certains navigateurs ne donnent pas de type aux fichiers HEIC : on le déduit de l'extension. */
+function photoType(file: File): string {
+  if (file.type) return file.type;
+  const ext = file.name.split('.').pop()?.toLowerCase();
+  return ext === 'heic' ? 'image/heic' : ext === 'heif' ? 'image/heif' : '';
+}

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { MediaVersions, ReplaceMediaCommand } from '../domain/models/media-version.model';
 import { HttpMediaRepository } from '../infrastructure/repositories/http-media.repository';
-import { convertImageToWebp } from './convert-image-to-webp';
+import { preparePhoto } from './convert-image-to-webp';
 
 /** Versions, remplacement et suppression d'un document d'espace. */
 @Injectable({ providedIn: 'root' })
@@ -18,7 +18,7 @@ export class MediaFacade {
     categorie: ReplaceMediaCommand['categorie'],
     file: File,
   ): Promise<{ version: string; previousVersion: string }> {
-    const upload = categorie === 'photo' ? await convertImageToWebp(file, file.name) : file;
+    const upload = categorie === 'photo' ? await preparePhoto(file) : file;
     return this.repository.replace(id, {
       categorie,
       fileName: upload.name,
