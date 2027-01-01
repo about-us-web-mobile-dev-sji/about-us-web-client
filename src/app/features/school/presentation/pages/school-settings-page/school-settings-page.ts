@@ -159,6 +159,11 @@ export class SchoolSettingsPage implements OnInit {
     validators: [Validators.pattern(DOMAINS_PATTERN)],
   });
   readonly isSavingDomains = signal(false);
+  private readonly domainsInput = viewChild<ElementRef<HTMLInputElement>>('domainsInput');
+  /** Comme les autres lignes : le champ reçoit le focus dès l'ouverture. */
+  private readonly focusDomains = effect(() => {
+    if (this.editingDomains()) queueMicrotask(() => this.domainsInput()?.nativeElement.focus());
+  });
 
   startDomainsEdit(school: School): void {
     if (this.editing() !== null) return;
