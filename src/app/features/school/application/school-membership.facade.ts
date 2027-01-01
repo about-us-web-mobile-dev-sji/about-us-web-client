@@ -44,6 +44,18 @@ export class SchoolMembershipFacade {
     return this.service.listMembers(schoolId, query);
   }
 
+  suspendMember(schoolId: string, userId: string): Promise<void> {
+    return this.service.suspendMember(schoolId, userId);
+  }
+
+  cancelMemberSuspension(schoolId: string, userId: string): Promise<void> {
+    return this.service.cancelMemberSuspension(schoolId, userId);
+  }
+
+  revokeMember(schoolId: string, userId: string): Promise<void> {
+    return this.service.revokeMember(schoolId, userId);
+  }
+
   listInvitations(schoolId: string, query: InvitationListQuery, spaceId?: string): Promise<InvitationPage> {
     return this.service.listInvitations(schoolId, query, spaceId);
   }

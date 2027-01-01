@@ -11,6 +11,7 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { UserChip } from '../../../../../shared/components/user-chip/user-chip';
+import { BulkBar, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
 import { userLabel } from '../../../../../shared/users/user-summary';
 import { SpaceFacade } from '../../../application/space.facade';
 import { SpaceMembershipRole, type SpaceMembersPage as MembersResult, type SpaceMembership } from '../../../domain/models/space.model';
@@ -20,7 +21,7 @@ import { SpaceWorkspace } from '../space-workspace/space-workspace';
 /** Onglet « Membres » d'un espace : liste paginée, ajout depuis les membres de l'école, retrait. */
 @Component({
   selector: 'app-space-members-page',
-  imports: [ButtonModule, CardModule, ConfirmDialogModule, MenuModule, MessageModule, PaginatorModule, TableModule, TagModule, UserChip, AddSpaceMemberDialog],
+  imports: [ButtonModule, CardModule, ConfirmDialogModule, MenuModule, MessageModule, PaginatorModule, TableModule, TagModule, UserChip, AddSpaceMemberDialog, BulkBar],
   providers: [ConfirmationService],
   templateUrl: './space-members-page.html',
 })
@@ -45,6 +46,34 @@ export class SpaceMembersPage implements OnInit {
   menuItems: MenuItem[] = [];
 
   readonly members = computed(() => this.result()?.items ?? []);
+
+  // ---------- Actions groupées : retirer plusieurs membres de l'espace ----------
+  readonly selected = signal<SpaceMembership[]>([]);
+  readonly bulkBusy = signal(false);
+
+  confirmBulkRemove(): void {
+    const items = this.selected();
+    if (!items.length) return;
+    this.confirmation.confirm({
+      header: `Retirer ${items.length} membre${items.length > 1 ? 's' : ''} ?`,
+      message: "Ils n'auront plus accès à cet espace. Ils restent membres de l'école.",
+      icon: 'pi pi-user-minus',
+      acceptLabel: 'Retirer',
+      rejectLabel: 'Annuler',
+      acceptButtonProps: { severity: 'danger' },
+      rejectButtonProps: { severity: 'secondary', text: true },
+      accept: async () => {
+        this.bulkBusy.set(true);
+        const result = await runBulk(items, (m) => this.facade.removeMember(this.spaceId, m.userId));
+        this.bulkBusy.set(false);
+        const text = bulkSummary(result, (n) => (n > 1 ? 'membres' : 'membre'), 'retiré');
+        if (result.failed.length) this.notify.warn('Action groupée terminée', text);
+        else this.notify.success('Action groupée terminée', text);
+        this.selected.set([]);
+        await this.load();
+      },
+    });
+  }
   readonly total = computed(() => this.result()?.total ?? 0);
   readonly memberIds = computed(() => this.members().map((member) => member.userId));
 
@@ -53,6 +82,7 @@ export class SpaceMembersPage implements OnInit {
   }
 
   async load(): Promise<void> {
+    this.selected.set([]);
     this.isLoading.set(true);
     this.loadError.set(false);
     try {

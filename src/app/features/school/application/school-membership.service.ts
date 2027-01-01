@@ -37,6 +37,18 @@ export class SchoolMembershipService {
     return this.repository.listMembers(schoolId, query);
   }
 
+  suspendMember(schoolId: string, userId: string): Promise<void> {
+    return this.repository.suspendMember(schoolId, userId);
+  }
+
+  cancelMemberSuspension(schoolId: string, userId: string): Promise<void> {
+    return this.repository.cancelMemberSuspension(schoolId, userId);
+  }
+
+  revokeMember(schoolId: string, userId: string): Promise<void> {
+    return this.repository.revokeMember(schoolId, userId);
+  }
+
   listInvitations(schoolId: string, query: InvitationListQuery, spaceId?: string): Promise<InvitationPage> {
     return this.repository.listInvitations(schoolId, query, spaceId);
   }

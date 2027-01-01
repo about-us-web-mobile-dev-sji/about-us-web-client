@@ -57,10 +57,18 @@
     </p-message>
   }
 
+  <app-bulk-bar [count]="selected().length" [busy]="bulkBusy()" (clear)="selected.set([])">
+    <p-button label="Renvoyer ({{ resendable().length }})" icon="pi pi-send" size="small" [outlined]="true" [disabled]="!resendable().length || bulkBusy()" (onClick)="bulkResend()" />
+    <p-button label="Annuler ({{ cancellable().length }})" icon="pi pi-times" size="small" severity="danger" [outlined]="true" [disabled]="!cancellable().length || bulkBusy()" (onClick)="confirmBulkCancel()" />
+  </app-bulk-bar>
+
   <p-card class="au-flush" aria-label="Liste des invitations">
-    <p-table [value]="invitations()" [loading]="isLoading()" [tableStyle]="{ 'min-width': '52rem' }">
+    <p-table [value]="invitations()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '52rem' }">
       <ng-template #header>
         <tr>
+          @if (canBulk()) {
+            <th class="au-col-check"><p-table-header-checkbox ariaLabel="Tout sélectionner" /></th>
+          }
           <th>E-mail</th>
           <th>Statut</th>
           <th>Invité par</th>
@@ -71,6 +79,9 @@
       </ng-template>
       <ng-template #body let-invitation>
         <tr>
+          @if (canBulk()) {
+            <td class="au-col-check"><p-table-checkbox [value]="invitation" [ariaLabel]="'Sélectionner l’invitation de ' + invitation.email" /></td>
+          }
           <td>
             <div class="flex items-center gap-3">
               <span class="grid size-9 flex-none place-items-center rounded-full bg-primary-100 text-primary" aria-hidden="true">

@@ -5293,6 +5293,11 @@ code, pre, kbd { font-family: var(--p-au-font-mono); }
 /* Organigramme : la carte du graphe, et ses commandes dans une barre verticale à côté (façon canevas). */
 .au-org-node { cursor: pointer; border-radius: var(--p-border-radius-md); }
 .au-org-node.is-static { cursor: default; }
+/* ---------- Actions groupées (lignes cochées d'un tableau) ---------- */
+.au-bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.625rem 0.875rem; border: 1px solid var(--p-primary-200, var(--p-content-border-color)); border-radius: var(--p-border-radius-lg); background: var(--p-primary-50, var(--au-subtle)); }
+.au-bulk-count { font-weight: 600; font-size: 0.875rem; }
+.au-bulk-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-right: auto; }
+.au-col-check { width: 3rem; }
 .au-org-node:focus-visible { outline: 2px solid var(--p-primary-color); outline-offset: 6px; }
 .au-chart-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: start; }
 .au-chart-card { min-height: 24rem; }

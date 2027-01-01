@@ -110,6 +110,34 @@ export class HttpSchoolMembershipRepository implements SchoolMembershipRepositor
     }
   }
 
+  private memberUrl(schoolId: string, userId: string): string {
+    return `${this.baseUrl}/schools/${encodeURIComponent(schoolId)}/members/${encodeURIComponent(userId)}`;
+  }
+
+  async suspendMember(schoolId: string, userId: string): Promise<void> {
+    try {
+      await firstValueFrom(this.http.patch(`${this.memberUrl(schoolId, userId)}/suspend`, {}));
+    } catch (error) {
+      throw toAppError(error);
+    }
+  }
+
+  async cancelMemberSuspension(schoolId: string, userId: string): Promise<void> {
+    try {
+      await firstValueFrom(this.http.patch(`${this.memberUrl(schoolId, userId)}/cancel-suspension`, {}));
+    } catch (error) {
+      throw toAppError(error);
+    }
+  }
+
+  async revokeMember(schoolId: string, userId: string): Promise<void> {
+    try {
+      await firstValueFrom(this.http.delete(this.memberUrl(schoolId, userId)));
+    } catch (error) {
+      throw toAppError(error);
+    }
+  }
+
   async listMembers(schoolId: string, query: MemberListQuery): Promise<MemberPage> {
     let params = new HttpParams().set('page', query.page).set('limit', query.limit);
     if (query.role) params = params.set('role', query.role);

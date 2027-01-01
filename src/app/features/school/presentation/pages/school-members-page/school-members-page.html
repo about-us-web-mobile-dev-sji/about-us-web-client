@@ -1,3 +1,4 @@
+<p-confirmdialog />
 <app-invite-member-dialog [(visible)]="inviteOpen" [schoolId]="schoolId()" />
 <div class="au-page">
   <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
@@ -50,10 +51,21 @@
     </p-message>
   }
 
+  @if (fullView()) {
+    <app-bulk-bar [count]="selected().length" [busy]="bulkBusy()" (clear)="selected.set([])">
+      <p-button label="Suspendre ({{ toSuspend().length }})" icon="pi pi-pause" size="small" [outlined]="true" [disabled]="!toSuspend().length || bulkBusy()" (onClick)="bulkSuspend()" />
+      <p-button label="Lever la suspension ({{ toReinstate().length }})" icon="pi pi-play" size="small" [outlined]="true" [disabled]="!toReinstate().length || bulkBusy()" (onClick)="bulkReinstate()" />
+      <p-button label="Retirer de l'école ({{ toRevoke().length }})" icon="pi pi-user-minus" size="small" severity="danger" [outlined]="true" [disabled]="!toRevoke().length || bulkBusy()" (onClick)="confirmBulkRevoke()" />
+    </app-bulk-bar>
+  }
+
   <p-card class="au-flush" aria-label="Liste des membres">
-    <p-table [value]="members()" [loading]="isLoading()" [tableStyle]="{ 'min-width': '44rem' }">
+    <p-table [value]="members()" dataKey="user.id" [rowSelectable]="rowSelectable" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '44rem' }">
       <ng-template #header>
         <tr>
+          @if (fullView()) {
+            <th class="au-col-check"><p-table-header-checkbox ariaLabel="Tout sélectionner" /></th>
+          }
           <th>Membre</th>
           <th>Rôle</th>
           @if (fullView()) {
@@ -65,6 +77,13 @@
       </ng-template>
       <ng-template #body let-member>
         <tr>
+          @if (fullView()) {
+            <td class="au-col-check">
+              @if (selectable(member)) {
+                <p-table-checkbox [value]="member" [ariaLabel]="'Sélectionner ' + (member.user.fullName || member.user.email || 'ce membre')" />
+              }
+            </td>
+          }
           <td><app-user-chip [user]="member.user" [showEmail]="true" /></td>
           <td>
             <p-tag
@@ -81,7 +100,7 @@
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="5" class="p-8 text-center text-muted-color">
+          <td colspan="6" class="p-8 text-center text-muted-color">
             {{ search() ? 'Aucun membre ne correspond à cette recherche.' : 'Aucun membre dans cette catégorie.' }}
           </td>
         </tr>

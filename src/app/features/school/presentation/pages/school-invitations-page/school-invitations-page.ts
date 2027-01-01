@@ -24,6 +24,7 @@ import { errorCodeOf } from '../../../../../core/errors/app-error';
 import { errorMessage } from '../../../../../core/i18n/error-messages';
 import { InviteMemberDialog } from '../../components/invite-member-dialog/invite-member-dialog';
 import { UserChip } from '../../../../../shared/components/user-chip/user-chip';
+import { BulkBar, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
 import { SchoolFacade } from '../../../application/school.facade';
 import { SchoolMembershipFacade } from '../../../application/school-membership.facade';
 import {
@@ -67,6 +68,7 @@ const ERROR_OVERRIDES: Readonly<Record<string, string>> = {
     TagModule,
     UserChip,
     InviteMemberDialog,
+    BulkBar,
   ],
   providers: [ConfirmationService],
   templateUrl: './school-invitations-page.html',
@@ -114,6 +116,50 @@ export class SchoolInvitationsPage implements OnInit {
   readonly busyId = signal<string | null>(null);
 
   readonly invitations = computed(() => this.result()?.items ?? []);
+
+  // ---------- Actions groupées (administrateur de l'école ; pas dans l'onglet d'un gérant) ----------
+  readonly selected = signal<SchoolInvitation[]>([]);
+  readonly bulkBusy = signal(false);
+  readonly canBulk = computed(() => !this.spaceMode());
+  readonly resendable = computed(() => this.selected().filter((i) => canResendInvitation(i.status)));
+  readonly cancellable = computed(() => this.selected().filter((i) => canCancelInvitation(i.status)));
+
+  async bulkResend(): Promise<void> {
+    const items = this.resendable();
+    if (!items.length) return;
+    this.bulkBusy.set(true);
+    const result = await runBulk(items, (i) => this.membershipFacade.resendInvitation(this.schoolId(), i.id));
+    this.bulkBusy.set(false);
+    this.reportBulk(result, 'renvoyée');
+  }
+
+  confirmBulkCancel(): void {
+    const items = this.cancellable();
+    if (!items.length) return;
+    this.confirmation.confirm({
+      header: `Annuler ${items.length} invitation${items.length > 1 ? 's' : ''} ?`,
+      message: 'Les liens envoyés ne fonctionneront plus. Vous pourrez les renvoyer plus tard.',
+      icon: 'pi pi-times-circle',
+      acceptLabel: 'Annuler les invitations',
+      rejectLabel: 'Garder',
+      acceptButtonProps: { severity: 'danger' },
+      rejectButtonProps: { severity: 'secondary', text: true },
+      accept: async () => {
+        this.bulkBusy.set(true);
+        const result = await runBulk(items, (i) => this.membershipFacade.cancelInvitation(this.schoolId(), i.id));
+        this.bulkBusy.set(false);
+        this.reportBulk(result, 'annulée');
+      },
+    });
+  }
+
+  private reportBulk(result: { done: unknown[]; failed: unknown[] }, verb: string): void {
+    const text = bulkSummary(result, (n) => (n > 1 ? 'invitations' : 'invitation'), verb);
+    if (result.failed.length) this.notify.warn('Action groupée terminée', text);
+    else this.notify.success('Action groupée terminée', text);
+    this.selected.set([]);
+    void this.load();
+  }
   readonly total = computed(() => this.result()?.total ?? 0);
 
   readonly crumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/s/home', ariaLabel: 'Accueil' };
@@ -162,6 +208,7 @@ export class SchoolInvitationsPage implements OnInit {
     const spaceId = this.spaceId();
     if (!schoolId && !spaceId) return;
     const request = ++this.requestId;
+    this.selected.set([]);
     this.isLoading.set(true);
     this.loadError.set(null);
     try {

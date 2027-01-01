@@ -1,4 +1,6 @@
-import { Component, OnInit, inject, viewChild } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { BulkBar, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
+import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { UsersFacade } from '../../../application/users.facade';
 import { User, UserStatus } from '../../../domain/models/user.model';
 import { TableModule } from 'primeng/table';
@@ -34,11 +36,33 @@ import { InputIconModule } from 'primeng/inputicon';
     MessageModule,
     IconFieldModule,
     InputIconModule,
-
+    BulkBar,
   ]
 })
 export class UsersPage implements OnInit {
   readonly facade = inject(UsersFacade);
+  private readonly notify = inject(NotifyService);
+
+  // ---------- Actions groupées : activer ou suspendre plusieurs comptes ----------
+  readonly selected = signal<User[]>([]);
+  readonly bulkBusy = signal(false);
+  readonly Status = UserStatus;
+  readonly toActivate = computed(() => this.selected().filter((u) => u.status !== UserStatus.ACTIVE));
+  readonly toSuspend = computed(() => this.selected().filter((u) => u.status !== UserStatus.SUSPENDED));
+
+  async bulkStatus(status: UserStatus): Promise<void> {
+    const items = status === UserStatus.ACTIVE ? this.toActivate() : this.toSuspend();
+    if (!items.length) return;
+    this.bulkBusy.set(true);
+    const result = await runBulk(items, (u) =>
+      status === UserStatus.ACTIVE ? this.facade.activate(u) : this.facade.suspend(u),
+    );
+    this.bulkBusy.set(false);
+    const text = bulkSummary(result, (n) => (n > 1 ? 'comptes' : 'compte'), status === UserStatus.ACTIVE ? 'activé' : 'suspendu');
+    if (result.failed.length) this.notify.warn('Action groupée terminée', text);
+    else this.notify.success('Action groupée terminée', text);
+    this.selected.set([]);
+  }
   readonly menu = viewChild.required<Menu>('menu');
 
   menuItems: MenuItem[] = [];
