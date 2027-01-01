@@ -16,6 +16,8 @@ import { SchoolMembershipFacade } from '../../../application/school-membership.f
 export class InviteMemberDialog {
   readonly visible = model(false);
   readonly schoolId = input.required<string>();
+  /** Invitation du gérant d'un espace : l'invité rejoindra aussi cet espace. */
+  readonly spaceId = input<string | null>(null);
   /** Émis après l'envoi, pour recharger une liste d'invitations. */
   readonly invited = output<string>();
 
@@ -38,7 +40,7 @@ export class InviteMemberDialog {
     if (this.form.invalid) return;
     this.isSending.set(true);
     try {
-      const sent = await this.memberships.inviteMember(this.schoolId(), this.form.getRawValue());
+      const sent = await this.memberships.inviteMember(this.schoolId(), this.form.getRawValue(), this.spaceId() ?? undefined);
       this.notify.success(
         'Invitation envoyée',
         $localize`:@@invite.sent:Invitation envoyée à ${sent.email}:email:. Elle expire le ${sent.expiresAt.toLocaleDateString()}:date:.`,

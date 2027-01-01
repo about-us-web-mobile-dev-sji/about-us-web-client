@@ -1,3 +1,4 @@
+<p-confirmdialog />
 <app-invite-member-dialog [(visible)]="inviteOpen" [schoolId]="schoolId()" />
 <div class="au-page">
   <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
@@ -51,20 +52,33 @@
   }
 
   <p-card class="au-flush" aria-label="Liste des membres">
-    <p-table [value]="members()" [loading]="isLoading()" [tableStyle]="{ 'min-width': '44rem' }">
+    <p-table [value]="members()" dataKey="user.id" [rowSelectable]="rowSelectable" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '44rem' }">
       <ng-template #header>
         <tr>
+          @if (fullView()) {
+            <th class="au-col-check"><p-table-header-checkbox ariaLabel="Tout sélectionner" /></th>
+          }
           <th>Membre</th>
           <th>Rôle</th>
           @if (fullView()) {
             <th>Statut</th>
             <th>Ajouté par</th>
             <th>Depuis le</th>
+            <th class="au-col-actions">
+              <app-bulk-menu [count]="selected().length" [busy]="bulkBusy()" [items]="bulkItems()" (clear)="selected.set([])" />
+            </th>
           }
         </tr>
       </ng-template>
       <ng-template #body let-member>
         <tr>
+          @if (fullView()) {
+            <td class="au-col-check">
+              @if (selectable(member)) {
+                <p-table-checkbox [value]="member" [ariaLabel]="'Sélectionner ' + (member.user.fullName || member.user.email || 'ce membre')" />
+              }
+            </td>
+          }
           <td><app-user-chip [user]="member.user" [showEmail]="true" /></td>
           <td>
             <p-tag
@@ -76,12 +90,13 @@
             <td><p-tag [value]="statusLabel(member.status)" [severity]="statusSeverity(member.status)" /></td>
             <td><app-user-chip [user]="member.grantedBy" size="sm" /></td>
             <td class="au-num">{{ member.grantedAt ? (member.grantedAt | date: 'dd/MM/yyyy') : '—' }}</td>
+            <td class="au-col-actions"></td>
           }
         </tr>
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="5" class="p-8 text-center text-muted-color">
+          <td colspan="7" class="p-8 text-center text-muted-color">
             {{ search() ? 'Aucun membre ne correspond à cette recherche.' : 'Aucun membre dans cette catégorie.' }}
           </td>
         </tr>

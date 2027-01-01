@@ -1,3 +1,17 @@
+@if (!ownNav()) {
+  <!-- Administrateur de l'école : ses onglets sont dans la barre principale, pas de seconde barre ici. -->
+  @if (stuck()) {
+    <div class="flex h-full min-h-0 min-w-0 flex-1">
+      @for (id of [schoolId()]; track id) {
+        <router-outlet />
+      }
+    </div>
+  } @else {
+    @for (id of [schoolId()]; track id) {
+      <router-outlet />
+    }
+  }
+} @else {
 <div class="au-workspace grid h-full" [class.is-collapsed]="collapsed()">
   <aside id="school-subnav" class="au-subnav" [class.is-collapsed]="collapsed()" aria-label="Navigation de l'école">
     <a
@@ -83,3 +97,4 @@
     </div>
   </section>
 </div>
+}

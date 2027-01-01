@@ -252,6 +252,7 @@
               }
             </ul>
           }
+          @if (platformAdmin()) {
           <div class="au-settings-footer">
             <span>Le remplacement révoque l'accès de l'administrateur actuel.</span>
             <p-button
@@ -263,10 +264,12 @@
               (onClick)="showReplaceDialog.set(true)"
             />
           </div>
+          }
         </p-card>
       </section>
 
-      <!-- Zone sensible -->
+      <!-- Zone sensible : super-administrateur seulement. -->
+      @if (platformAdmin()) {
       <section class="au-settings-section" aria-labelledby="school-danger-title">
         <div class="au-settings-intro">
           <h2 id="school-danger-title">Zone sensible</h2>
@@ -290,6 +293,7 @@
           </div>
         </p-card>
       </section>
+      }
     </div>
   }
 </div>

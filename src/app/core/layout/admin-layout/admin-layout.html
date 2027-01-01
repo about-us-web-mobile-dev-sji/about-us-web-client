@@ -47,7 +47,7 @@
 <div class="au-shell">
 <p-sidebar-layout>
   <!-- Dans l'espace d'une école et dans les journaux, leur barre remplace la navigation principale. -->
-  @if (!flushContent()) {
+  @if (!hideNav()) {
   <p-sidebar
     id="admin-sidebar"
     [(open)]="sidebarOpen"
@@ -74,15 +74,19 @@
                         <a
                           pSidebarMenuButton
                           [routerLink]="item.route"
-                          routerLinkActive="active-link"
+                          [routerLinkActive]="item.match ? [] : 'active-link'"
                           #link="routerLinkActive"
-                          [isActive]="link.isActive"
+                          [class.active-link]="item.match ? isActive(item, false) : null"
+                          [isActive]="isActive(item, link.isActive)"
                           ariaCurrentWhenActive="page"
                           [attr.aria-label]="item.opensSpace ? item.label + ' (ouvre un espace dédié)' : item.label"
                           [title]="item.label"
                         >
-                          <svg [pIcon]="item.icon" aria-hidden="true"></svg
-                          ><span>{{ item.label }}</span>
+                          @if (item.pi) {
+                            <i [class]="item.pi + ' au-nav-pi'" aria-hidden="true"></i>
+                          } @else {
+                            <svg [pIcon]="item.icon!" aria-hidden="true"></svg>
+                          }<span>{{ item.label }}</span>
                           @if (item.opensSpace) {
                             <i class="pi pi-chevron-right au-nav-away" aria-hidden="true"></i>
                           }

@@ -49,17 +49,21 @@
   }
 
   <p-card class="au-flush" aria-label="Liste des utilisateurs">
-    <p-table [value]="facade.users.data()" [loading]="facade.users.loading()" [tableStyle]="{ 'min-width': '44rem' }">
+    <p-table [value]="facade.users.data()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="facade.users.loading()" [tableStyle]="{ 'min-width': '44rem' }">
       <ng-template #header>
         <tr>
+          <th class="au-col-check"><p-table-header-checkbox ariaLabel="Tout sélectionner" /></th>
           <th>Utilisateur</th>
           <th>E-mail</th>
           <th>Statut</th>
-          <th class="au-col-actions"><span class="sr-only">Actions</span></th>
+          <th class="au-col-actions">
+            <app-bulk-menu [count]="selected().length" [busy]="bulkBusy()" [items]="bulkItems()" (clear)="selected.set([])" />
+          </th>
         </tr>
       </ng-template>
       <ng-template #body let-user>
         <tr>
+          <td class="au-col-check"><p-table-checkbox [value]="user" [ariaLabel]="'Sélectionner ' + user.email" /></td>
           <td>
             <div class="flex items-center gap-3 font-semibold">
               <p-avatar [label]="initials(user)" shape="circle" class="bg-primary-100! text-primary! font-semibold" aria-hidden="true" />
@@ -84,7 +88,7 @@
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="4" class="p-8 text-center text-muted-color">Aucun utilisateur ne correspond à cette recherche.</td>
+          <td colspan="5" class="p-8 text-center text-muted-color">Aucun utilisateur ne correspond à cette recherche.</td>
         </tr>
       </ng-template>
     </p-table>

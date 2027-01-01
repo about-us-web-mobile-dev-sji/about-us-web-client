@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '../../../../../core/rxjs-interop';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
@@ -8,6 +8,7 @@ import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
 import { SpaceFacade } from '../../../application/space.facade';
 import { PortalScopeFacade } from '../../../../portal/application/portal-scope.facade';
 import type { Space } from '../../../domain/models/space.model';
+import { SpaceNavStore } from '../../../../../core/layout/space-nav.store';
 
 /**
  * Un espace et ses onglets (Ressources, Membres), dans une seconde barre latérale.
@@ -15,9 +16,13 @@ import type { Space } from '../../../domain/models/space.model';
  * Deux entrées :
  * - depuis l'organigramme d'une école (/s/schools/:schoolId/spaces/:spaceId), pour
  *   son administrateur : la barre se colle à celle de l'école ;
+ * - depuis l'onglet « Sous-espaces » d'un gérant (/s/spaces/:rootSpaceId/subspaces/:spaceId) :
+ *   même barre d'espace, collée à la barre principale, qui reste sur l'espace géré ;
  * - depuis le portail d'un gérant (/s/spaces/:spaceId) : tout part de l'espace qu'il
  *   gère. Ni l'école ni les espaces au-dessus ne sont affichés ; un onglet
- *   « Sous-espaces » montre l'organigramme à partir de cet espace.
+ *   « Sous-espaces » montre l'organigramme à partir de cet espace. C'est son espace
+ *   à lui : pas de seconde barre, ses onglets vont dans la barre principale
+ *   (SpaceNavStore), qui garde sa couleur et le compte en bas.
  */
 @Component({
   selector: 'app-space-workspace',
@@ -30,8 +35,14 @@ import type { Space } from '../../../domain/models/space.model';
     ButtonIcon,
     ButtonLabel,
   ],
-  host: { class: 'flex min-h-0 flex-1' },
+  host: { '[class]': "managerView() ? 'grid gap-4' : 'flex min-h-0 flex-1'" },
   template: `
+    @if (managerView()) {
+      <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
+      @for (id of [spaceId()]; track id) {
+        <router-outlet />
+      }
+    } @else {
     <div class="au-space-layout">
       <aside class="au-subnav au-space-nav" aria-label="Navigation de l'espace">
         @if (back(); as back) {
@@ -62,15 +73,13 @@ import type { Space } from '../../../domain/models/space.model';
       </aside>
       <section class="au-scroll-thin min-w-0 overflow-y-auto px-[clamp(1rem,3vw,2rem)] py-8">
         <div class="mx-auto grid max-w-[1110px] gap-4">
-          @if (managerView()) {
-            <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
-          }
           @for (id of [spaceId()]; track id) {
             <router-outlet />
           }
         </div>
       </section>
     </div>
+    }
   `,
 })
 export class SpaceWorkspace {
@@ -84,8 +93,12 @@ export class SpaceWorkspace {
   readonly spaceId = toSignal(this.route.paramMap.pipe(map((p) => p.get('spaceId') ?? '')), {
     initialValue: '',
   });
-  /** Ouvert depuis le portail d'un gérant (/s/spaces/:spaceId), et non depuis l'organigramme d'une école. */
-  readonly managerView = computed(() => !this.schoolId());
+  /** Espace géré d'où un gérant a ouvert ce sous-espace (/s/spaces/:rootSpaceId/subspaces/:spaceId). */
+  readonly rootSpaceId = toSignal(this.route.paramMap.pipe(map((p) => p.get('rootSpaceId') ?? '')), {
+    initialValue: '',
+  });
+  /** Ouvert depuis le portail d'un gérant (/s/spaces/:spaceId), et non depuis un organigramme. */
+  readonly managerView = computed(() => !this.schoolId() && !this.rootSpaceId());
 
   /** L'espace et ses ancêtres, de la racine à lui. */
   private readonly path = signal<Space[]>([]);
@@ -114,22 +127,21 @@ export class SpaceWorkspace {
     ),
   );
 
-  readonly back = computed(() => {
-    if (!this.managerView())
-      return { label: 'Organigramme', link: ['/s/schools', this.schoolId()] };
-    const visible = this.visiblePath();
-    const parent = visible.length > 1 ? visible[visible.length - 2] : null;
-    if (parent) return { label: parent.name, link: ['/s/spaces', parent.id, 'subspaces'] };
-    // Un gérant d'un seul espace arrive directement ici : l'accueil le ramènerait sur cette page.
-    return this.scope.managedSpaces().length > 1 ? { label: 'Accueil', link: ['/s/home'] } : null;
-  });
+  /** Retour à l'organigramme d'où l'espace a été ouvert. Le gérant, dans son espace, remonte par le fil d'Ariane. */
+  readonly back = computed(() =>
+    this.rootSpaceId()
+      ? { label: 'Sous-espaces', link: ['/s/spaces', this.rootSpaceId(), 'subspaces'] }
+      : { label: 'Organigramme', link: ['/s/schools', this.schoolId()] },
+  );
 
   readonly tabs = computed(() => {
     const manager = this.managerView();
     const base = (
       manager
         ? ['/s/spaces', this.spaceId()]
-        : ['/s/schools', this.schoolId(), 'spaces', this.spaceId()]
+        : this.rootSpaceId()
+          ? ['/s/spaces', this.rootSpaceId(), 'subspaces', this.spaceId()]
+          : ['/s/schools', this.schoolId(), 'spaces', this.spaceId()]
     ).join('/');
     return [
       ...(manager
@@ -141,8 +153,22 @@ export class SpaceWorkspace {
         icon: 'pi pi-users',
         path: `${base}/members`,
       },
+      // Le gérant invite dans l'école et dans l'espace (pas depuis l'organigramme de l'administrateur).
+      ...(this.schoolId() ? [] : [{ label: 'Invitations', icon: 'pi pi-envelope', path: `${base}/invitations` }]),
     ];
   });
+
+  /** Le gérant voit les onglets de son espace dans la barre principale (AdminLayout). */
+  private readonly navStore = inject(SpaceNavStore);
+  private readonly publishNav = effect(() => {
+    if (!this.managerView()) return;
+    this.navStore.open({
+      spaceId: this.spaceId(),
+      title: this.space()?.name ?? 'Mon espace',
+      membersLabel: this.space()?.memberDesignation?.plural || 'Membres',
+    });
+  });
+  private readonly clearNav = inject(DestroyRef).onDestroy(() => this.navStore.leave());
 
   /** Recharge quand on passe d'un espace à un autre (fil d'Ariane, sous-espaces) : le composant est réutilisé. */
   private readonly loadPath = effect(() => {

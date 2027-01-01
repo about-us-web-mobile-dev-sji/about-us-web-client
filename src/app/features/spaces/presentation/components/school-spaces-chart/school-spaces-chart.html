@@ -104,9 +104,10 @@
           @if (node.data; as space) {
             <div
               class="au-org-node flex min-w-54 max-w-64 flex-col text-left"
-              role="link"
-              tabindex="0"
-              [attr.aria-label]="'Ouvrir l’espace ' + space.name"
+              [class.is-static]="isViewRoot(space)"
+              [attr.role]="isViewRoot(space) ? null : 'link'"
+              [attr.tabindex]="isViewRoot(space) ? null : 0"
+              [attr.aria-label]="isViewRoot(space) ? null : 'Ouvrir l’espace ' + space.name"
               (click)="openSpace(space, $event)"
               (keydown.enter)="openSpace(space, $event)"
             >

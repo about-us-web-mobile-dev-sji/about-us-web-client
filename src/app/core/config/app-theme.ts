@@ -4972,6 +4972,8 @@ code, pre, kbd { font-family: var(--p-au-font-mono); }
 .au-content > :not(router-outlet) { display: block; width: 100%; max-width: 1110px; margin-inline: auto; }
 .au-content.is-flush { padding: 0; overflow: hidden; }
 .au-content.is-flush > :not(router-outlet) { max-width: none; flex: 1; min-height: 0; }
+/* Sous-espace ouvert par un gérant : sa barre d'espace descend sur toute la hauteur. */
+.au-content.is-flush > app-space-workspace { display: flex; }
 
 /* ---------- Navigation principale ---------- */
 .au-shell [pSidebarMenuButton] { font-weight: 500; color: var(--p-text-color); }
@@ -4983,7 +4985,10 @@ code, pre, kbd { font-family: var(--p-au-font-mono); }
 .au-shell [pSidebarMenuButton].active-link:hover { background: var(--au-active); color: var(--p-text-color); }
 /* Icônes : même taille dépliée et réduite. */
 .au-shell [pSidebarMenuButton] svg { width: 18px; height: 18px; flex: none; color: var(--p-text-muted-color); }
-.au-shell [pSidebarMenuButton].active-link svg { color: var(--p-primary-color); }
+/* Onglets de l'espace d'un gérant : icônes PrimeIcons, au même gabarit que les SVG. */
+.au-shell [pSidebarMenuButton] .au-nav-pi { width: 18px; font-size: 1rem; text-align: center; flex: none; color: var(--p-text-muted-color); }
+.au-shell [pSidebarMenuButton].active-link svg,
+.au-shell [pSidebarMenuButton].active-link .au-nav-pi { color: var(--p-primary-color); }
 .au-collapse { width: 100%; border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 500; color: var(--p-text-muted-color); cursor: pointer; }
 /* Rail (barre réduite) : icônes seules, centrées. */
 .au-shell p-sidebar[data-collapsible='icon'] [pSidebarMenuButton] { justify-content: center; width: 40px; height: 40px; margin-inline: auto; padding: 0; }
@@ -5287,6 +5292,9 @@ code, pre, kbd { font-family: var(--p-au-font-mono); }
 
 /* Organigramme : la carte du graphe, et ses commandes dans une barre verticale à côté (façon canevas). */
 .au-org-node { cursor: pointer; border-radius: var(--p-border-radius-md); }
+.au-org-node.is-static { cursor: default; }
+/* ---------- Actions groupées : cases de sélection ---------- */
+.au-col-check { width: 3rem; }
 .au-org-node:focus-visible { outline: 2px solid var(--p-primary-color); outline-offset: 6px; }
 .au-chart-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: start; }
 .au-chart-card { min-height: 24rem; }

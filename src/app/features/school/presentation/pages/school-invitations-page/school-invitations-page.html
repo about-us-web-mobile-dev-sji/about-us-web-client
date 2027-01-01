@@ -1,13 +1,19 @@
 <p-confirmdialog />
-<app-invite-member-dialog [(visible)]="inviteOpen" [schoolId]="schoolId()" (invited)="load()" />
+<app-invite-member-dialog [(visible)]="inviteOpen" [schoolId]="schoolId()" [spaceId]="spaceId() || null" (invited)="load()" />
 <p-menu #menu [model]="menuItems" [popup]="true" appendTo="body" />
 <div class="au-page">
-  <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
+  @if (!spaceMode()) {
+    <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
+  }
 
   <header class="au-page-head">
     <div>
       <h1 class="au-page-title">Invitations</h1>
-      <p class="m-0 mt-1 text-sm text-muted-color">Suivez les invitations envoyées, renvoyez-les ou annulez-les.</p>
+      @if (spaceMode()) {
+        <p class="m-0 mt-1 text-sm text-muted-color">Invitez des personnes dans l'école : à l'acceptation, elles rejoignent aussi cet espace.</p>
+      } @else {
+        <p class="m-0 mt-1 text-sm text-muted-color">Suivez les invitations envoyées, renvoyez-les ou annulez-les.</p>
+      }
     </div>
     <div class="au-page-actions">
       <p-button label="Inviter un membre" icon="pi pi-user-plus" (onClick)="inviteOpen.set(true)" />
@@ -52,19 +58,31 @@
   }
 
   <p-card class="au-flush" aria-label="Liste des invitations">
-    <p-table [value]="invitations()" [loading]="isLoading()" [tableStyle]="{ 'min-width': '52rem' }">
+    <p-table [value]="invitations()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '52rem' }">
       <ng-template #header>
         <tr>
+          @if (canBulk()) {
+            <th class="au-col-check"><p-table-header-checkbox ariaLabel="Tout sélectionner" /></th>
+          }
           <th>E-mail</th>
           <th>Statut</th>
           <th>Invité par</th>
           <th>Envoyée le</th>
           <th>Expire / acceptée le</th>
-          <th class="au-col-actions"><span class="sr-only">Actions</span></th>
+          <th class="au-col-actions">
+            @if (canBulk()) {
+              <app-bulk-menu [count]="selected().length" [busy]="bulkBusy()" [items]="bulkItems()" (clear)="selected.set([])" />
+            } @else {
+              <span class="sr-only">Actions</span>
+            }
+          </th>
         </tr>
       </ng-template>
       <ng-template #body let-invitation>
         <tr>
+          @if (canBulk()) {
+            <td class="au-col-check"><p-table-checkbox [value]="invitation" [ariaLabel]="'Sélectionner l’invitation de ' + invitation.email" /></td>
+          }
           <td>
             <div class="flex items-center gap-3">
               <span class="grid size-9 flex-none place-items-center rounded-full bg-primary-100 text-primary" aria-hidden="true">

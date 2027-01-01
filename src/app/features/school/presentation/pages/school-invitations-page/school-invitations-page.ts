@@ -1,3 +1,4 @@
+import { AuthFacade } from '../../../../auth';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
@@ -23,6 +24,7 @@ import { errorCodeOf } from '../../../../../core/errors/app-error';
 import { errorMessage } from '../../../../../core/i18n/error-messages';
 import { InviteMemberDialog } from '../../components/invite-member-dialog/invite-member-dialog';
 import { UserChip } from '../../../../../shared/components/user-chip/user-chip';
+import { BulkMenu, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
 import { SchoolFacade } from '../../../application/school.facade';
 import { SchoolMembershipFacade } from '../../../application/school-membership.facade';
 import {
@@ -66,19 +68,31 @@ const ERROR_OVERRIDES: Readonly<Record<string, string>> = {
     TagModule,
     UserChip,
     InviteMemberDialog,
+    BulkMenu,
   ],
   providers: [ConfirmationService],
   templateUrl: './school-invitations-page.html',
 })
 export class SchoolInvitationsPage implements OnInit {
+  private readonly platformAdmin = inject(AuthFacade).isSuperAdmin;
   private readonly membershipFacade = inject(SchoolMembershipFacade);
   private readonly schoolFacade = inject(SchoolFacade);
   private readonly notify = inject(NotifyService);
   private readonly confirmation = inject(ConfirmationService);
 
-  readonly schoolId = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('schoolId') ?? '')), {
+  private readonly params = inject(ActivatedRoute).paramMap;
+  readonly schoolId = toSignal(this.params.pipe(map((p) => p.get('schoolId') ?? '')), {
     initialValue: '',
   });
+  /**
+   * Onglet Invitations d'un espace, pour son gérant (/s/spaces/…/invitations) : les invitations
+   * de cet espace seulement, et l'invité rejoint l'école puis l'espace. Ni renvoi ni annulation
+   * (réservés à l'administrateur de l'école).
+   */
+  readonly spaceId = toSignal(this.params.pipe(map((p) => (p.get('schoolId') ? '' : (p.get('spaceId') ?? '')))), {
+    initialValue: '',
+  });
+  readonly spaceMode = computed(() => !!this.spaceId());
   readonly menu = viewChild.required<Menu>('menu');
   menuItems: MenuItem[] = [];
 
@@ -102,11 +116,60 @@ export class SchoolInvitationsPage implements OnInit {
   readonly busyId = signal<string | null>(null);
 
   readonly invitations = computed(() => this.result()?.items ?? []);
+
+  // ---------- Actions groupées (administrateur de l'école ; pas dans l'onglet d'un gérant) ----------
+  readonly selected = signal<SchoolInvitation[]>([]);
+  readonly bulkBusy = signal(false);
+  readonly canBulk = computed(() => !this.spaceMode());
+  readonly resendable = computed(() => this.selected().filter((i) => canResendInvitation(i.status)));
+  readonly cancellable = computed(() => this.selected().filter((i) => canCancelInvitation(i.status)));
+  readonly bulkItems = computed<MenuItem[]>(() => [
+    { label: `Renvoyer (${this.resendable().length})`, icon: 'pi pi-send', disabled: !this.resendable().length, command: () => void this.bulkResend() },
+    { label: `Annuler (${this.cancellable().length})`, icon: 'pi pi-times', styleClass: 'au-menu-danger', disabled: !this.cancellable().length, command: () => this.confirmBulkCancel() },
+  ]);
+
+  async bulkResend(): Promise<void> {
+    const items = this.resendable();
+    if (!items.length) return;
+    this.bulkBusy.set(true);
+    const result = await runBulk(items, (i) => this.membershipFacade.resendInvitation(this.schoolId(), i.id));
+    this.bulkBusy.set(false);
+    this.reportBulk(result, 'renvoyée');
+  }
+
+  confirmBulkCancel(): void {
+    const items = this.cancellable();
+    if (!items.length) return;
+    this.confirmation.confirm({
+      header: `Annuler ${items.length} invitation${items.length > 1 ? 's' : ''} ?`,
+      message: 'Les liens envoyés ne fonctionneront plus. Vous pourrez les renvoyer plus tard.',
+      icon: 'pi pi-times-circle',
+      acceptLabel: 'Annuler les invitations',
+      rejectLabel: 'Garder',
+      acceptButtonProps: { severity: 'danger' },
+      rejectButtonProps: { severity: 'secondary', text: true },
+      accept: async () => {
+        this.bulkBusy.set(true);
+        const result = await runBulk(items, (i) => this.membershipFacade.cancelInvitation(this.schoolId(), i.id));
+        this.bulkBusy.set(false);
+        this.reportBulk(result, 'annulée');
+      },
+    });
+  }
+
+  private reportBulk(result: { done: unknown[]; failed: unknown[] }, verb: string): void {
+    const text = bulkSummary(result, (n) => (n > 1 ? 'invitations' : 'invitation'), verb);
+    if (result.failed.length) this.notify.warn('Action groupée terminée', text);
+    else this.notify.success('Action groupée terminée', text);
+    this.selected.set([]);
+    void this.load();
+  }
   readonly total = computed(() => this.result()?.total ?? 0);
 
   readonly crumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/s/home', ariaLabel: 'Accueil' };
   readonly crumbs = computed<MenuItem[]>(() => [
-    { label: 'Écoles', routerLink: '/s/schools' },
+    // La liste des écoles n'existe que pour le super-administrateur.
+    ...(this.platformAdmin() ? [{ label: 'Écoles', routerLink: '/s/schools' }] : []),
     { label: this.schoolName(), routerLink: ['/s/schools', this.schoolId()] },
     { label: 'Invitations' },
   ]);
@@ -146,8 +209,10 @@ export class SchoolInvitationsPage implements OnInit {
 
   async load(): Promise<void> {
     const schoolId = this.schoolId();
-    if (!schoolId) return;
+    const spaceId = this.spaceId();
+    if (!schoolId && !spaceId) return;
     const request = ++this.requestId;
+    this.selected.set([]);
     this.isLoading.set(true);
     this.loadError.set(null);
     try {
@@ -157,7 +222,7 @@ export class SchoolInvitationsPage implements OnInit {
         search: this.search() || undefined,
         page: this.page(),
         limit: this.limit(),
-      });
+      }, spaceId || undefined);
       // Une réponse plus ancienne (frappe rapide, changement d'onglet) ne doit pas écraser la dernière.
       if (request === this.requestId) this.result.set(page);
     } catch (error) {
@@ -190,6 +255,7 @@ export class SchoolInvitationsPage implements OnInit {
   }
 
   hasActions(invitation: SchoolInvitation): boolean {
+    if (this.spaceMode()) return false;
     return canResendInvitation(invitation.status) || canCancelInvitation(invitation.status);
   }
 

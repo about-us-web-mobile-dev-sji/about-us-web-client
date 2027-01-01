@@ -39,6 +39,11 @@ export class SchoolWorkspace implements OnInit {
   readonly school = computed(() => this.facade.schools().find((item) => item.id === this.schoolId()));
 
   private readonly auth = inject(AuthFacade);
+  /**
+   * Seconde barre (sélecteur d'écoles, onglets) pour le super-administrateur seulement.
+   * L'administrateur d'une école a ses onglets dans la barre principale.
+   */
+  readonly ownNav = computed(() => this.auth.isSuperAdmin());
   /** Les paramètres de l'école (édition, remplacement de l'administrateur) restent au super-administrateur. */
   readonly tabs = computed(() =>
     [

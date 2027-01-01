@@ -22,7 +22,11 @@
       </p-message>
     } @else {
       <small id="invite-email-help" class="text-xs leading-5 text-muted-color">
-        Elle recevra un lien valable 7 jours et rejoindra l'école en se connectant avec Google.
+        @if (spaceId()) {
+          Elle recevra un lien valable 7 jours et rejoindra l'école, puis cet espace, en se connectant avec Google.
+        } @else {
+          Elle recevra un lien valable 7 jours et rejoindra l'école en se connectant avec Google.
+        }
       </small>
     }
   </form>
