@@ -15,8 +15,10 @@ export class PortalScopeFacade {
 
   readonly managedSpaces = signal<ManagedSpace[]>([]);
   readonly loaded = signal(false);
-  readonly administeredSchools = computed(() => this.managedSpaces().filter((s) => s.kind === 'SCHOOL_ROOT'));
-  readonly managedStandardSpaces = computed(() => this.managedSpaces().filter((s) => s.kind !== 'SCHOOL_ROOT'));
+  /** Le gérant de la racine d'une école n'en est pas l'administrateur : il a l'interface de gérant. */
+  private readonly isAdministered = (s: ManagedSpace) => s.administered ?? s.kind === 'SCHOOL_ROOT';
+  readonly administeredSchools = computed(() => this.managedSpaces().filter((s) => this.isAdministered(s)));
+  readonly managedStandardSpaces = computed(() => this.managedSpaces().filter((s) => !this.isAdministered(s)));
   readonly hasScope = computed(() => this.managedSpaces().length > 0);
 
   /**
