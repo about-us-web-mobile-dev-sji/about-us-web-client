@@ -554,8 +554,11 @@ export class SchoolSpacesChart {
 
   openSpace(space: Space, event: Event): void {
     if (event instanceof MouseEvent && Math.hypot(event.clientX - this.pointerDownAt.x, event.clientY - this.pointerDownAt.y) > 5) return;
+    const root = this.rootSpaceId();
+    // Vue d'un gérant : son espace est la racine, déjà ouvert ; un sous-espace s'ouvre à côté de la barre principale.
+    if (root && space.id === root) return;
     void this.router.navigate(
-      this.rootSpaceId() ? ['/s/spaces', space.id] : ['/s/schools', this.schoolId(), 'spaces', space.id],
+      root ? ['/s/spaces', root, 'subspaces', space.id] : ['/s/schools', this.schoolId(), 'spaces', space.id],
     );
   }
 

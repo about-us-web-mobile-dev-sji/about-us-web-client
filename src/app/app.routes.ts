@@ -72,6 +72,18 @@ export const routes: Routes = [
         ],
       },
       {
+        // Sous-espace ouvert depuis l'onglet « Sous-espaces » d'un gérant : la barre principale
+        // reste sur l'espace géré, le sous-espace a sa barre à côté (Ressources, Membres).
+        path: 'spaces/:rootSpaceId/subspaces/:spaceId',
+        data: { stuck: true },
+        loadComponent: () => import('./features/spaces/presentation/pages/space-workspace/space-workspace').then((m) => m.SpaceWorkspace),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'resources' },
+          { path: 'resources', loadComponent: () => import('./features/spaces/presentation/pages/space-resources-page/space-resources-page').then((m) => m.SpaceResourcesPage) },
+          { path: 'members', loadComponent: () => import('./features/spaces/presentation/pages/space-members-page/space-members-page').then((m) => m.SpaceMembersPage) },
+        ],
+      },
+      {
         // Espace géré, ouvert depuis le portail d'un gérant : tout part de cet espace,
         // sans l'école ni les espaces au-dessus (l'API refuse l'arbre de l'école au gérant).
         path: 'spaces/:spaceId',

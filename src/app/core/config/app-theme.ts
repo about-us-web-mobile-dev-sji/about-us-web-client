@@ -4972,6 +4972,8 @@ code, pre, kbd { font-family: var(--p-au-font-mono); }
 .au-content > :not(router-outlet) { display: block; width: 100%; max-width: 1110px; margin-inline: auto; }
 .au-content.is-flush { padding: 0; overflow: hidden; }
 .au-content.is-flush > :not(router-outlet) { max-width: none; flex: 1; min-height: 0; }
+/* Sous-espace ouvert par un gérant : sa barre d'espace descend sur toute la hauteur. */
+.au-content.is-flush > app-space-workspace { display: flex; }
 
 /* ---------- Navigation principale ---------- */
 .au-shell [pSidebarMenuButton] { font-weight: 500; color: var(--p-text-color); }
@@ -5290,6 +5292,7 @@ code, pre, kbd { font-family: var(--p-au-font-mono); }
 
 /* Organigramme : la carte du graphe, et ses commandes dans une barre verticale à côté (façon canevas). */
 .au-org-node { cursor: pointer; border-radius: var(--p-border-radius-md); }
+.au-org-node.is-static { cursor: default; }
 .au-org-node:focus-visible { outline: 2px solid var(--p-primary-color); outline-offset: 6px; }
 .au-chart-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: start; }
 .au-chart-card { min-height: 24rem; }

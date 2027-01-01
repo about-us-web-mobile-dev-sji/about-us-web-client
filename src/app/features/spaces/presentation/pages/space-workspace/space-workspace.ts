@@ -16,6 +16,8 @@ import { SpaceNavStore } from '../../../../../core/layout/space-nav.store';
  * Deux entrées :
  * - depuis l'organigramme d'une école (/s/schools/:schoolId/spaces/:spaceId), pour
  *   son administrateur : la barre se colle à celle de l'école ;
+ * - depuis l'onglet « Sous-espaces » d'un gérant (/s/spaces/:rootSpaceId/subspaces/:spaceId) :
+ *   même barre d'espace, collée à la barre principale, qui reste sur l'espace géré ;
  * - depuis le portail d'un gérant (/s/spaces/:spaceId) : tout part de l'espace qu'il
  *   gère. Ni l'école ni les espaces au-dessus ne sont affichés ; un onglet
  *   « Sous-espaces » montre l'organigramme à partir de cet espace. C'est son espace
@@ -91,8 +93,12 @@ export class SpaceWorkspace {
   readonly spaceId = toSignal(this.route.paramMap.pipe(map((p) => p.get('spaceId') ?? '')), {
     initialValue: '',
   });
-  /** Ouvert depuis le portail d'un gérant (/s/spaces/:spaceId), et non depuis l'organigramme d'une école. */
-  readonly managerView = computed(() => !this.schoolId());
+  /** Espace géré d'où un gérant a ouvert ce sous-espace (/s/spaces/:rootSpaceId/subspaces/:spaceId). */
+  readonly rootSpaceId = toSignal(this.route.paramMap.pipe(map((p) => p.get('rootSpaceId') ?? '')), {
+    initialValue: '',
+  });
+  /** Ouvert depuis le portail d'un gérant (/s/spaces/:spaceId), et non depuis un organigramme. */
+  readonly managerView = computed(() => !this.schoolId() && !this.rootSpaceId());
 
   /** L'espace et ses ancêtres, de la racine à lui. */
   private readonly path = signal<Space[]>([]);
@@ -121,15 +127,21 @@ export class SpaceWorkspace {
     ),
   );
 
-  /** Retour à l'organigramme de l'école (vue administrateur). Le gérant remonte par le fil d'Ariane. */
-  readonly back = computed(() => ({ label: 'Organigramme', link: ['/s/schools', this.schoolId()] }));
+  /** Retour à l'organigramme d'où l'espace a été ouvert. Le gérant, dans son espace, remonte par le fil d'Ariane. */
+  readonly back = computed(() =>
+    this.rootSpaceId()
+      ? { label: 'Sous-espaces', link: ['/s/spaces', this.rootSpaceId(), 'subspaces'] }
+      : { label: 'Organigramme', link: ['/s/schools', this.schoolId()] },
+  );
 
   readonly tabs = computed(() => {
     const manager = this.managerView();
     const base = (
       manager
         ? ['/s/spaces', this.spaceId()]
-        : ['/s/schools', this.schoolId(), 'spaces', this.spaceId()]
+        : this.rootSpaceId()
+          ? ['/s/spaces', this.rootSpaceId(), 'subspaces', this.spaceId()]
+          : ['/s/schools', this.schoolId(), 'spaces', this.spaceId()]
     ).join('/');
     return [
       ...(manager

@@ -47,7 +47,7 @@
 <div class="au-shell">
 <p-sidebar-layout>
   <!-- Dans l'espace d'une école et dans les journaux, leur barre remplace la navigation principale. -->
-  @if (!flushContent()) {
+  @if (!hideNav()) {
   <p-sidebar
     id="admin-sidebar"
     [(open)]="sidebarOpen"

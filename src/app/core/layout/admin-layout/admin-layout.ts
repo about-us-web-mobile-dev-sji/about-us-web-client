@@ -152,6 +152,8 @@ export class AdminLayout {
    * garde la barre principale : ses onglets y sont ajoutés (SpaceNavStore).
    */
   readonly flushContent = signal(false);
+  /** Barre principale masquée : l'école, les journaux et le compte ont la leur. */
+  readonly hideNav = signal(false);
 
   constructor() {
     const router = inject(Router);
@@ -170,10 +172,13 @@ export class AdminLayout {
 
   /** La navigation principale garde l'état choisi par l'utilisateur ; seul le contenu passe en pleine largeur. */
   private syncWithUrl(url: string): void {
-    this.flushContent.set(
+    const ownNav =
       /^\/s\/schools\/[^/?#]+/.test(url) ||
-        /^\/s\/events(\/aggregate\/[^?#]*)?([?#].*)?$/.test(url) ||
-        /^\/s\/account(\/|$|[?#])/.test(url),
-    );
+      /^\/s\/events(\/aggregate\/[^?#]*)?([?#].*)?$/.test(url) ||
+      /^\/s\/account(\/|$|[?#])/.test(url);
+    // Sous-espace ouvert par un gérant : pleine largeur, mais la barre principale reste.
+    const managerSubspace = /^\/s\/spaces\/[^/?#]+\/subspaces\/[^/?#]+/.test(url);
+    this.hideNav.set(ownNav);
+    this.flushContent.set(ownNav || managerSubspace);
   }
 }
