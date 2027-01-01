@@ -251,7 +251,12 @@ export class EventLogsPage implements OnInit {
           'Journaux altérés',
           `L'entrée n° ${result.brokenAt?.sequence ?? '?'} a été modifiée, ou une entrée précédente a été supprimée.`,
         );
-        if (result.brokenAt) void this.router.navigate([], { queryParams: { log: result.brokenAt.id }, queryParamsHandling: 'merge' });
+        // Ouvre l'entrée altérée dans le détail.
+        const broken = result.brokenAt ? await this.facade.loadDetail(result.brokenAt.id) : null;
+        if (broken) {
+          this.selected.set(broken);
+          this.syncUrl();
+        }
       }
     } catch (error) {
       this.notify.fromError(error, 'Vérification impossible');
