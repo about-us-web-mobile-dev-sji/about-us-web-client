@@ -19,7 +19,12 @@
   </header>
 
   @if (facade.error(); as error) {
-    <p-message severity="error">{{ error }}</p-message>
+    <p-message severity="error" icon="pi pi-exclamation-circle">
+      <div class="flex flex-wrap items-center gap-3">
+        <span>{{ error }}</span>
+        <p-button i18n-label="@@dashboard-retry" label="Réessayer" size="small" severity="secondary" [outlined]="true" (onClick)="facade.load()" />
+      </div>
+    </p-message>
   }
 
   @if (facade.isLoading() && !facade.dashboard()) {
@@ -37,7 +42,7 @@
       </section>
     }
 
-    <ul class="grid gap-4 p-0 m-0 list-none" style="grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr))">
+    <ul class="grid gap-4 p-0 m-0 list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
       @for (tile of tiles(); track tile.label) {
         <li>
           <p-card>
@@ -58,7 +63,7 @@
           Traitement des documents
         </h2>
         @if (indexing(); as states) {
-          <dl class="grid gap-4 m-0" style="grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr))">
+          <dl class="grid gap-4 m-0 grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
             @for (state of states; track state.label) {
               <div>
                 <dt class="text-sm text-muted-color">{{ state.label }}</dt>

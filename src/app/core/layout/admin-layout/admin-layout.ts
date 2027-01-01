@@ -38,6 +38,8 @@ export class AdminLayout {
     { icon: 'home', label: 'Accueil', route: '/s/home', superAdminOnly: false },
     { icon: 'users', label: 'Utilisateurs', route: '/s/users', superAdminOnly: true },
     { icon: 'building', label: 'Écoles', route: '/s/schools', superAdminOnly: false },
+    { icon: 'search', label: 'Recherche', route: '/s/search', superAdminOnly: false },
+    { icon: 'flag', label: 'Réponses signalées', route: '/s/reports', superAdminOnly: true },
     // Ouvre un espace à part (sa propre barre latérale) : signalé par un chevron en fin de ligne.
     { icon: 'list', label: 'Logs', route: '/s/events', opensSpace: true, superAdminOnly: true },
   ];

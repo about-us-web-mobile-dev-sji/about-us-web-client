@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CardModule } from 'primeng/card';
+import { TagModule } from 'primeng/tag';
 import { AuthFacade } from '../../../../auth';
 import { SuperAdminDashboard } from '../../../../dashboard/presentation/pages/super-admin-dashboard/super-admin-dashboard';
 import { PortalScopeFacade } from '../../../application/portal-scope.facade';
@@ -9,7 +9,7 @@ import { PortalScopeFacade } from '../../../application/portal-scope.facade';
 @Component({
   selector: 'app-portal-home',
   host: { class: 'flex flex-1' },
-  imports: [SuperAdminDashboard, CardModule, RouterLink],
+  imports: [SuperAdminDashboard, TagModule, RouterLink],
   template: `
     @if (auth.isSuperAdmin()) {
       <app-super-admin-dashboard />
@@ -25,18 +25,20 @@ import { PortalScopeFacade } from '../../../application/portal-scope.facade';
         </header>
 
         @if (scope.administeredSchools().length > 0) {
-          <section class="mb-6" aria-labelledby="portal-schools">
-            <h2 id="portal-schools" i18n="@@portal-home-schools" class="text-base font-semibold mb-3">Écoles administrées</h2>
-            <ul class="grid gap-4 p-0 m-0 list-none" style="grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr))">
+          <section class="grid gap-3" aria-labelledby="portal-schools">
+            <h2 id="portal-schools" i18n="@@portal-home-schools" class="m-0 text-base font-semibold">Écoles administrées</h2>
+            <ul class="au-school-grid" aria-labelledby="portal-schools">
               @for (space of scope.administeredSchools(); track space.id) {
                 <li>
-                  <a [routerLink]="['/s/schools', space.schoolId]" class="block no-underline text-color">
-                    <p-card>
-                      <p class="m-0 font-semibold">{{ space.name }}</p>
-                      <p i18n="@@portal-home-school-hint" class="m-0 mt-1 text-sm text-muted-color">
-                        Espaces, membres et invitations
-                      </p>
-                    </p-card>
+                  <a class="au-school-card" [routerLink]="['/s/schools', space.schoolId]" [attr.aria-label]="'Ouvrir ' + space.name">
+                    <div class="au-school-card-top">
+                      <span class="au-school-logo is-initial" aria-hidden="true">{{ space.name.charAt(0).toUpperCase() }}</span>
+                      <p-tag i18n-value="@@portal-home-admin-tag" value="Administrateur" severity="secondary" />
+                    </div>
+                    <div class="min-w-0">
+                      <h3 class="au-school-name">{{ space.name }}</h3>
+                      <p i18n="@@portal-home-school-hint" class="au-school-site">Espaces, membres et invitations</p>
+                    </div>
                   </a>
                 </li>
               }
@@ -45,18 +47,20 @@ import { PortalScopeFacade } from '../../../application/portal-scope.facade';
         }
 
         @if (scope.managedStandardSpaces().length > 0) {
-          <section aria-labelledby="portal-spaces">
-            <h2 id="portal-spaces" i18n="@@portal-home-spaces" class="text-base font-semibold mb-3">Espaces gérés</h2>
-            <ul class="grid gap-4 p-0 m-0 list-none" style="grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr))">
+          <section class="grid gap-3" aria-labelledby="portal-spaces">
+            <h2 id="portal-spaces" i18n="@@portal-home-spaces" class="m-0 text-base font-semibold">Espaces gérés</h2>
+            <ul class="au-school-grid" aria-labelledby="portal-spaces">
               @for (space of scope.managedStandardSpaces(); track space.id) {
                 <li>
-                  <a [routerLink]="['/s/schools', space.schoolId, 'spaces', space.id]" class="block no-underline text-color">
-                    <p-card>
-                      <p class="m-0 font-semibold">{{ space.name }}</p>
-                      @if (space.description) {
-                        <p class="m-0 mt-1 text-sm text-muted-color">{{ space.description }}</p>
-                      }
-                    </p-card>
+                  <a class="au-school-card" [routerLink]="['/s/schools', space.schoolId, 'spaces', space.id]" [attr.aria-label]="'Ouvrir ' + space.name">
+                    <div class="au-school-card-top">
+                      <span class="au-school-logo is-initial" aria-hidden="true"><i class="pi pi-sitemap"></i></span>
+                      <p-tag i18n-value="@@portal-home-manager-tag" value="Gestionnaire" severity="secondary" />
+                    </div>
+                    <div class="min-w-0">
+                      <h3 class="au-school-name">{{ space.name }}</h3>
+                      <p class="au-school-site">{{ space.description || 'Ressources et membres' }}</p>
+                    </div>
                   </a>
                 </li>
               }

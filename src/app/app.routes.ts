@@ -31,6 +31,8 @@ export const routes: Routes = [
         ],
       },
       { path: 'settings', pathMatch: 'full', redirectTo: 'account/profile' },
+      { path: 'search', loadComponent: () => import('./features/search/presentation/pages/search-page/search-page').then((m) => m.SearchPage) },
+      { path: 'reports', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/reports/presentation/pages/reported-answers-page/reported-answers-page').then((m) => m.ReportedAnswersPage) },
       { path: 'users', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/users/presentation/pages/users-page/users-page').then((m) => m.UsersPage) },
       { path: 'schools', loadComponent: () => import('./features/school/presentation/pages/schools-list-page/schools-list-page').then((m) => m.SchoolsListPage) },
       {
