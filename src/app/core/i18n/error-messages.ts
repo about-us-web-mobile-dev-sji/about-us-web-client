@@ -17,7 +17,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   INVALID_PASSWORD: $localize`:@@error.INVALID_PASSWORD:Le nouveau mot de passe ne respecte pas les règles ou reprend le mot de passe actuel.`,
   PASSWORD_CHANGE_CONFLICT: $localize`:@@error.PASSWORD_CHANGE_CONFLICT:Le mot de passe a été modifié entre-temps. Reconnecte-toi avant de réessayer.`,
   PASSWORD_CHANGE_FORBIDDEN: $localize`:@@error.PASSWORD_CHANGE_FORBIDDEN:Tu ne peux pas modifier le mot de passe de ce compte.`,
-  SIGNUP_NOT_ALLOWED: $localize`:@@error.SIGNUP_NOT_ALLOWED:Aucune invitation en attente pour ce compte Google. Demande une invitation à ton école.`,
+  SIGNUP_NOT_ALLOWED: $localize`:@@error.SIGNUP_NOT_ALLOWED:Ce compte Google n'a pas d'invitation en attente, et son domaine n'est autorisé par aucune école. Demande une invitation à ton école.`,
   GOOGLE_LOGIN_FAILED: $localize`:@@error.GOOGLE_LOGIN_FAILED:La connexion Google a échoué ou a été annulée. Réessaie.`,
   SESSION_NOT_FOUND: $localize`:@@error.SESSION_NOT_FOUND:Cette session n’existe plus.`,
   // School invitations

@@ -22,7 +22,7 @@
   }
 
   <p-card class="au-flush" aria-label="Membres de l'espace">
-    <p-table [value]="members()" dataKey="userId" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '40rem' }">
+    <p-table [value]="members()" dataKey="userId" [rowSelectable]="rowSelectable" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '40rem' }">
       <ng-template #header>
         <tr>
           <th class="au-col-check"><p-table-header-checkbox ariaLabel="Tout sélectionner" /></th>
@@ -36,7 +36,7 @@
       </ng-template>
       <ng-template #body let-member>
         <tr>
-          <td class="au-col-check"><p-table-checkbox [value]="member" [ariaLabel]="'Sélectionner ' + (member.user.fullName || member.user.email || 'ce membre')" /></td>
+          <td class="au-col-check">@if (!isManager(member)) {<p-table-checkbox [value]="member" [ariaLabel]="'Sélectionner ' + (member.user.fullName || member.user.email || 'ce membre')" />}</td>
           <td><app-user-chip [user]="member.user" [showEmail]="true" /></td>
           <td><p-tag [value]="isManager(member) ? 'Responsable' : 'Membre'" [severity]="isManager(member) ? 'info' : 'secondary'" /></td>
           <td class="au-num text-muted-color">{{ formatDate(member.grantedAt) }}</td>

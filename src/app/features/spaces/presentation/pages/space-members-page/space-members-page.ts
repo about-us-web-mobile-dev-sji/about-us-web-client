@@ -50,6 +50,8 @@ export class SpaceMembersPage implements OnInit {
   // ---------- Actions groupées : retirer plusieurs membres de l'espace ----------
   readonly selected = signal<SpaceMembership[]>([]);
   readonly bulkBusy = signal(false);
+  /** Le responsable se remplace, il ne se retire pas : on ne peut pas le cocher. */
+  readonly rowSelectable = (event: { data: SpaceMembership }) => !this.isManager(event.data);
   readonly bulkItems = computed<MenuItem[]>(() => [
     { label: `Retirer de l’espace (${this.selected().length})`, icon: 'pi pi-user-minus', styleClass: 'au-menu-danger', command: () => this.confirmBulkRemove() },
   ]);
