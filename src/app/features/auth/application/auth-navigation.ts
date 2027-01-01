@@ -16,8 +16,10 @@ export function loginRedirect(router: Router, returnUrl = router.url): UrlTree {
 
 /**
  * UC-15. Where to go after a successful login: the requested page when it is
- * an internal path of the user's own area (admin area for SUPER_ADMIN, the
- * rest of the app for USER), otherwise the home page of their role.
+ * an internal path the user may open, otherwise the home page of their role.
+ * SUPER_ADMIN stays in the admin area. A USER may also return to the admin area
+ * (`/s/…`): school administrators and space managers use it, and portalGuard
+ * sends anyone without a scope to /forbidden.
  */
 export function postLoginUrl(
   role: AuthenticatedUser['globalRole'],
@@ -39,5 +41,5 @@ function isSafeReturnUrl(url: string): boolean {
 
 function canOpen(role: AuthenticatedUser['globalRole'], url: string): boolean {
   const inAdminArea = url === ADMIN_AREA || url.startsWith(`${ADMIN_AREA}/`) || url.startsWith(`${ADMIN_AREA}?`);
-  return role === 'SUPER_ADMIN' ? inAdminArea : !inAdminArea;
+  return role === 'SUPER_ADMIN' ? inAdminArea : true;
 }
