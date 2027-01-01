@@ -43,7 +43,7 @@
     }
 
     <nav class="grid gap-0.5">
-      @for (tab of tabs; track tab.label) {
+      @for (tab of tabs(); track tab.label) {
         <a
           class="au-subnav-tab"
           [routerLink]="link(tab.path)"

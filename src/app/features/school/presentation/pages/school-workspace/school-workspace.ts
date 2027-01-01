@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { toSignal } from '../../../../../core/rxjs-interop';
+import { AuthFacade } from '../../../../auth';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -37,12 +38,16 @@ export class SchoolWorkspace implements OnInit {
   );
   readonly school = computed(() => this.facade.schools().find((item) => item.id === this.schoolId()));
 
-  readonly tabs = [
-    { label: 'Espaces', icon: 'pi pi-sitemap', path: [] as string[], exact: true },
-    { label: 'Membres', icon: 'pi pi-users', path: ['members'], exact: false },
-    { label: 'Invitations', icon: 'pi pi-envelope', path: ['invitations'], exact: false },
-    { label: 'Paramètres', icon: 'pi pi-cog', path: ['settings'], exact: false },
-  ];
+  private readonly auth = inject(AuthFacade);
+  /** Les paramètres de l'école (édition, remplacement de l'administrateur) restent au super-administrateur. */
+  readonly tabs = computed(() =>
+    [
+      { label: 'Espaces', icon: 'pi pi-sitemap', path: [] as string[], exact: true, superAdminOnly: false },
+      { label: 'Membres', icon: 'pi pi-users', path: ['members'], exact: false, superAdminOnly: false },
+      { label: 'Invitations', icon: 'pi pi-envelope', path: ['invitations'], exact: false, superAdminOnly: false },
+      { label: 'Paramètres', icon: 'pi pi-cog', path: ['settings'], exact: false, superAdminOnly: true },
+    ].filter((tab) => !tab.superAdminOnly || this.auth.isSuperAdmin()),
+  );
 
   /** Barre réduite aux icônes, comme la navigation principale. */
   readonly collapsed = signal(false);

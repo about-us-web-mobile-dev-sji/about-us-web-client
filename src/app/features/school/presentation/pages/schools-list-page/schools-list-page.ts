@@ -1,3 +1,4 @@
+import { AuthFacade } from '../../../../auth';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
@@ -36,6 +37,8 @@ export class SchoolsListPage implements OnInit {
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
   protected readonly facade = inject(SchoolFacade);
+  /** Créer une école reste réservé au super-administrateur. */
+  protected readonly auth = inject(AuthFacade);
 
   protected readonly SchoolStatus = SchoolStatus;
 

@@ -2,7 +2,8 @@ import { AdminLayout } from './core/layout/admin-layout/admin-layout';
 import { Routes } from '@angular/router';
 import { LoginPage, ForbiddenPage, AuthCallbackPage, authGuard } from './features/auth';
 import { AcceptInvitationPage } from './features/school/presentation/pages/accept-invitation-page/accept-invitation-page';
-import { SuperAdminDashboard } from './features/dashboard/presentation/pages/super-admin-dashboard/super-admin-dashboard';
+import { PortalHome } from './features/portal/presentation/pages/portal-home/portal-home';
+import { portalGuard } from './features/portal/presentation/guards/portal.guard';
 import { HomePage } from './features/dashboard/presentation/pages/home-page/home-page';
 
 export const routes: Routes = [
@@ -13,10 +14,11 @@ export const routes: Routes = [
   {
     path: 's',
     component: AdminLayout,
-    canActivate: [authGuard(['SUPER_ADMIN'])],
-    canActivateChild: [authGuard(['SUPER_ADMIN'])],
+    // Super-administrateur, administrateurs d'école et gestionnaires d'espace (§4.5).
+    canActivate: [portalGuard()],
+    canActivateChild: [portalGuard()],
     children: [
-      { path: 'home', component: SuperAdminDashboard },
+      { path: 'home', component: PortalHome },
       // Paramètres du compte connecté (menu du profil) : barre latérale dédiée, un onglet par sujet.
       {
         path: 'account',
@@ -29,7 +31,7 @@ export const routes: Routes = [
         ],
       },
       { path: 'settings', pathMatch: 'full', redirectTo: 'account/profile' },
-      { path: 'users', loadComponent: () => import('./features/users/presentation/pages/users-page/users-page').then((m) => m.UsersPage) },
+      { path: 'users', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/users/presentation/pages/users-page/users-page').then((m) => m.UsersPage) },
       { path: 'schools', loadComponent: () => import('./features/school/presentation/pages/schools-list-page/schools-list-page').then((m) => m.SchoolsListPage) },
       {
         // Espace d'une école : seconde barre latérale + un onglet par sujet (voir DESIGN.md).
@@ -65,9 +67,9 @@ export const routes: Routes = [
           { path: 'edit', pathMatch: 'full', redirectTo: 'settings' },
         ],
       },
-      { path: 'events', loadComponent: () => import('./features/event-logs/presentation/pages/event-logs-page/event-logs-page').then((m) => m.EventLogsPage) },
-      { path: 'events/log/:id', loadComponent: () => import('./features/event-logs/presentation/pages/event-log-detail-page/event-log-detail-page').then((m) => m.EventLogDetailPage) },
-      { path: 'events/aggregate/:entityType/:entityId', loadComponent: () => import('./features/event-logs/presentation/pages/event-logs-page/event-logs-page').then((m) => m.EventLogsPage) },
+      { path: 'events', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/event-logs/presentation/pages/event-logs-page/event-logs-page').then((m) => m.EventLogsPage) },
+      { path: 'events/log/:id', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/event-logs/presentation/pages/event-log-detail-page/event-log-detail-page').then((m) => m.EventLogDetailPage) },
+      { path: 'events/aggregate/:entityType/:entityId', canActivate: [authGuard(['SUPER_ADMIN'])], loadComponent: () => import('./features/event-logs/presentation/pages/event-logs-page/event-logs-page').then((m) => m.EventLogsPage) },
       { path: '', pathMatch: 'full', redirectTo: 'home' },
     ],
   },
