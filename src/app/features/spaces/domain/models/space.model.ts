@@ -43,6 +43,8 @@ export interface CreateSpaceCommand {
   parentId: string;
   name: string;
   description?: string | null;
+  /** Langue principale des documents (§4.1) ; héritée du parent si absente. */
+  langue?: string | null;
 }
 
 export interface AssignManagerCommand {
