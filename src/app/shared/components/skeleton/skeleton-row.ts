@@ -12,7 +12,18 @@ import { SkeletonModule } from 'primeng/skeleton';
  * - `mono` : identifiant en police à chasse fixe (journaux) ;
  * - `action` : bouton ⋮ de la ligne.
  */
-export type SkeletonCell = 'check' | 'user' | 'user-sm' | 'icon-text' | 'text' | 'text-long' | 'text-2' | 'tag' | 'num' | 'mono' | 'action';
+export type SkeletonCell =
+  | 'check'
+  | 'user'
+  | 'user-sm'
+  | 'icon-text'
+  | 'text'
+  | 'text-long'
+  | 'text-2'
+  | 'tag'
+  | 'num'
+  | 'mono'
+  | 'action';
 
 /**
  * Ligne de tableau factice, à placer dans le `#emptymessage` d'un `p-table` pendant le premier

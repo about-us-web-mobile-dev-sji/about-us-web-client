@@ -13,17 +13,17 @@ import { SkeletonModule } from 'primeng/skeleton';
   template: `
     <p i18n="@@spaces-loading" class="sr-only" role="status">Chargement de l'organigramme…</p>
     <div class="au-org-skeleton-frame" aria-hidden="true">
-    <div class="au-org-skeleton">
-      <ng-container *ngTemplateOutlet="node; context: { $implicit: 0 }" />
-      <span class="au-org-skeleton-stem"></span>
-      <div class="au-org-skeleton-children">
-        @for (child of [1, 2, 3]; track child) {
-          <div class="au-org-skeleton-child">
-            <ng-container *ngTemplateOutlet="node; context: { $implicit: child }" />
-          </div>
-        }
+      <div class="au-org-skeleton">
+        <ng-container *ngTemplateOutlet="node; context: { $implicit: 0 }" />
+        <span class="au-org-skeleton-stem"></span>
+        <div class="au-org-skeleton-children">
+          @for (child of [1, 2, 3]; track child) {
+            <div class="au-org-skeleton-child">
+              <ng-container *ngTemplateOutlet="node; context: { $implicit: child }" />
+            </div>
+          }
+        </div>
       </div>
-    </div>
     </div>
 
     <ng-template #node let-index>
