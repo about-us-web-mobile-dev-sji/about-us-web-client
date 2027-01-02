@@ -1,5 +1,6 @@
 import { CardModule } from 'primeng/card';
 import { MessageModule } from 'primeng/message';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { Component, inject, input, signal, type OnInit } from '@angular/core';
 import { Router } from '@angular/router';
@@ -15,7 +16,7 @@ import { NotifyService } from '../../../../../core/notifications/notify.service'
 /** UC-21 / UC-22: the user's signed-in devices, with per-device and global sign-out. */
 @Component({
   selector: 'app-sessions-panel',
-  imports: [ButtonDirective, CardModule, MessageModule, TagModule],
+  imports: [ButtonDirective, CardModule, MessageModule, SkeletonModule, TagModule],
   templateUrl: './sessions-panel.html',
 })
 export class SessionsPanel implements OnInit {

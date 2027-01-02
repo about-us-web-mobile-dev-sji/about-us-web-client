@@ -5,6 +5,7 @@ import { CardModule } from 'primeng/card';
 import { MessageModule } from 'primeng/message';
 import { PaginatorModule, type PaginatorState } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
+import { SKELETON_ROWS, SkeletonRow } from '../../../../../shared/components/skeleton/skeleton-row';
 import { TagModule } from 'primeng/tag';
 import { AppModal } from '../../../../../shared/components/modal/modal';
 import { UserChip } from '../../../../../shared/components/user-chip/user-chip';
@@ -17,11 +18,12 @@ import { ReportedAnswer } from '../../../domain/models/reported-answer.model';
  */
 @Component({
   selector: 'app-reported-answers-page',
-  imports: [ButtonModule, CardModule, MessageModule, PaginatorModule, TableModule, TagModule, AppModal, UserChip, DatePipe],
+  imports: [ButtonModule, CardModule, MessageModule, PaginatorModule, SkeletonRow, TableModule, TagModule, AppModal, UserChip, DatePipe],
   templateUrl: './reported-answers-page.html',
 })
 export class ReportedAnswersPage implements OnInit {
   readonly facade = inject(ReportedAnswersFacade);
+  readonly skeletonRows = SKELETON_ROWS;
   readonly selected = signal<ReportedAnswer | null>(null);
   readonly detailOpen = signal(false);
 

@@ -17,6 +17,7 @@ import {
   sessionRefreshInterceptor,
 } from './features/auth';
 import { credentialsInterceptor } from './core/http/credentials.interceptor';
+import { slowRequestInterceptor } from './core/http/slow-request';
 import { API_BASE_URL } from './core/config/api.config';
 import { environment } from '../environments/environment';
 import { USER_REPOSITORY_PROVIDER } from './features/users/infrastructure/repositories/http-user.repository';
@@ -32,7 +33,8 @@ export const appConfig: ApplicationConfig = {
     // Les onglets d'une école lisent :schoolId hérité de la route parente.
     provideRouter(routes, withRouterConfig({ paramsInheritanceStrategy: 'always' })),
     // Order matters: credentials are added before a 401 can trigger a refresh and replay.
-    provideHttpClient(withInterceptors([credentialsInterceptor, sessionRefreshInterceptor])),
+    // The slow-request tracker sits first so it measures the whole wait, refresh and replay included.
+    provideHttpClient(withInterceptors([slowRequestInterceptor, credentialsInterceptor, sessionRefreshInterceptor])),
     providePrimeNG({
       theme: { preset: AppTheme, options: { darkModeSelector: false } },
       license:

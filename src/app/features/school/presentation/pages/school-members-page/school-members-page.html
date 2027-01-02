@@ -5,9 +5,13 @@
   <header class="au-page-head">
     <div>
       <h1 class="au-page-title">Membres</h1>
-      <p class="m-0 mt-1 text-sm text-muted-color">
-        {{ total() }} {{ total() > 1 ? 'personnes ont' : 'personne a' }} accès à cette école.
-      </p>
+      @if (result()) {
+        <p class="m-0 mt-1 text-sm text-muted-color">
+          {{ total() }} {{ total() > 1 ? 'personnes ont' : 'personne a' }} accès à cette école.
+        </p>
+      } @else if (!loadError()) {
+        <p-skeleton width="15rem" height="1rem" class="mt-2" />
+      }
     </div>
     <div class="au-page-actions">
       <p-button label="Inviter un membre" icon="pi pi-user-plus" (onClick)="inviteOpen.set(true)" />
@@ -52,7 +56,7 @@
   }
 
   <p-card class="au-flush" aria-label="Liste des membres">
-    <p-table [value]="members()" dataKey="user.id" [rowSelectable]="rowSelectable" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '44rem' }">
+    <p-table [value]="members()" dataKey="user.id" [rowSelectable]="rowSelectable" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading() && members().length > 0" [tableStyle]="{ 'min-width': '44rem' }">
       <ng-template #header>
         <tr>
           @if (fullView()) {
@@ -95,11 +99,22 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr>
-          <td colspan="7" class="p-8 text-center text-muted-color">
-            {{ search() ? 'Aucun membre ne correspond à cette recherche.' : 'Aucun membre dans cette catégorie.' }}
-          </td>
-        </tr>
+        @if (isLoading()) {
+          @for (row of skeletonRows; track row) {
+            <tr
+              appSkeletonRow
+              [row]="row"
+              [cells]="fullView() ? ['check', 'user', 'tag', 'tag', 'user-sm', 'num', 'action'] : ['user', 'tag']"
+              [label]="row === 0 ? 'Chargement des membres…' : null"
+            ></tr>
+          }
+        } @else if (!loadError()) {
+          <tr>
+            <td colspan="7" class="p-8 text-center text-muted-color">
+              {{ search() ? 'Aucun membre ne correspond à cette recherche.' : 'Aucun membre dans cette catégorie.' }}
+            </td>
+          </tr>
+        }
       </ng-template>
     </p-table>
     @if (total() > limit()) {

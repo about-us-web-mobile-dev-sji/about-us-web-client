@@ -8,6 +8,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { TableModule } from 'primeng/table';
+import { SKELETON_ROWS, SkeletonRow } from '../../../../../shared/components/skeleton/skeleton-row';
 import { TooltipModule } from 'primeng/tooltip';
 import { EventLogsFacade } from '../../../application/event-logs.facade';
 import type { EventLog } from '../../../domain/models/event-log.model';
@@ -41,6 +42,7 @@ const LIVE_INTERVAL_MS = 10_000;
     InputIconModule,
     InputTextModule,
     MessageModule,
+    SkeletonRow,
     TableModule,
     TooltipModule,
   ],
@@ -74,6 +76,7 @@ export class EventLogsPage implements OnInit {
   protected readonly search = signal('');
   /** Groupes de filtres ouverts. */
   protected readonly openGroups = signal<ReadonlySet<string>>(new Set(['type', 'event']));
+  protected readonly skeletonRows = SKELETON_ROWS;
   protected readonly live = signal(false);
   /** Journal ouvert dans le panneau de détail (gardé dans l'URL : ?log=…). */
   protected readonly selected = signal<EventLog | null>(null);
@@ -82,6 +85,8 @@ export class EventLogsPage implements OnInit {
 
   protected readonly rangeLabel = computed(() => {
     const total = this.facade.total();
+    // Premier chargement : rien à compter encore, « 0 événement » serait faux.
+    if (!total && this.facade.isLoading() && this.facade.logs().length === 0) return 'Chargement…';
     if (!total) return '0 événement';
     const first = (this.facade.page() - 1) * this.facade.limit() + 1;
     const last = Math.min(total, first + this.facade.logs().length - 1);

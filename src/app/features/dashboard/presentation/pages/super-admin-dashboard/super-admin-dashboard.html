@@ -28,10 +28,35 @@
   }
 
   @if (facade.isLoading() && !facade.dashboard()) {
-    <div class="grid justify-items-center gap-3 py-12 text-muted-color">
-      <p-progress-spinner strokeWidth="4" class="h-10! w-10!" />
-      <p i18n="@@dashboard-loading" class="m-0">Chargement du tableau de bord…</p>
-    </div>
+    <!-- Mêmes tuiles et même carte que le tableau de bord chargé : rien ne bouge à l'arrivée des chiffres. -->
+    <p i18n="@@dashboard-loading" class="sr-only" role="status">Chargement du tableau de bord…</p>
+    <ul class="grid gap-4 p-0 m-0 list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]" aria-hidden="true">
+      @for (tile of skeletonTiles; track tile) {
+        <li>
+          <p-card>
+            <p-skeleton [width]="tile % 2 ? '6rem' : '7.5rem'" height="0.875rem" />
+            <p-skeleton width="4rem" height="2.25rem" class="mt-2" />
+            <p-skeleton [width]="tile % 3 ? '10rem' : '12rem'" height="0.875rem" class="mt-3" />
+            @if (tile < 2) {
+              <p-skeleton width="3rem" height="0.875rem" class="mt-4" />
+            }
+          </p-card>
+        </li>
+      }
+    </ul>
+    <section class="mt-6" aria-hidden="true">
+      <p-card>
+        <p-skeleton width="13rem" height="1.125rem" class="mb-4" />
+        <div class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
+          @for (state of [0, 1, 2, 3, 4]; track state) {
+            <div class="grid gap-2">
+              <p-skeleton [width]="state % 2 ? '5rem' : '6rem'" height="0.875rem" />
+              <p-skeleton width="2.5rem" height="1.75rem" />
+            </div>
+          }
+        </div>
+      </p-card>
+    </section>
   } @else if (facade.dashboard(); as dashboard) {
     @if (dashboard.alerts.length > 0) {
       <section class="grid gap-2 mb-6" aria-labelledby="dashboard-alerts">

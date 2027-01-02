@@ -20,6 +20,7 @@ import { PaginatorModule, type PaginatorState } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TagModule } from 'primeng/tag';
+import { SKELETON_ROWS, SkeletonRow } from '../../../../../shared/components/skeleton/skeleton-row';
 import { errorCodeOf } from '../../../../../core/errors/app-error';
 import { errorMessage } from '../../../../../core/i18n/error-messages';
 import { InviteMemberDialog } from '../../components/invite-member-dialog/invite-member-dialog';
@@ -65,6 +66,7 @@ const ERROR_OVERRIDES: Readonly<Record<string, string>> = {
     PaginatorModule,
     TableModule,
     SelectButtonModule,
+    SkeletonRow,
     TagModule,
     UserChip,
     InviteMemberDialog,
@@ -109,6 +111,7 @@ export class SchoolInvitationsPage implements OnInit {
   readonly search = signal('');
   readonly page = signal(1);
   readonly limit = signal(20);
+  readonly skeletonRows = SKELETON_ROWS;
   readonly result = signal<InvitationPage | null>(null);
   readonly isLoading = signal(false);
   readonly loadError = signal<string | null>(null);

@@ -36,7 +36,7 @@
       } @else {
         <p-table
           [value]="facade.items()"
-          [loading]="facade.isLoading()"
+          [loading]="facade.isLoading() && facade.items().length > 0"
           dataKey="id"
           [tableStyle]="{ 'min-width': '48rem' }"
         >
@@ -63,6 +63,11 @@
               <td class="max-w-72 text-muted-color"><span class="line-clamp-2">{{ item.reason || '—' }}</span></td>
               <td class="au-num text-muted-color">{{ item.reportedAt | date: 'd MMM y, HH:mm' }}</td>
             </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            @for (row of skeletonRows; track row) {
+              <tr appSkeletonRow [row]="row" [cells]="['text-2', 'user-sm', 'text-2', 'num']" [label]="row === 0 ? 'Chargement des signalements…' : null"></tr>
+            }
           </ng-template>
         </p-table>
         @if (facade.total() > facade.limit()) {

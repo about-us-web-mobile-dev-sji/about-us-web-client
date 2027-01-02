@@ -14,6 +14,7 @@ import { Menu, MenuModule } from 'primeng/menu';
 import { CardModule } from 'primeng/card';
 import { AvatarModule } from 'primeng/avatar';
 import { TagModule } from 'primeng/tag';
+import { SKELETON_ROWS, SkeletonRow } from '../../../../../shared/components/skeleton/skeleton-row';
 import { MessageModule } from 'primeng/message';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -32,6 +33,7 @@ import { InputIconModule } from 'primeng/inputicon';
     MenuModule,
     CardModule,
     AvatarModule,
+    SkeletonRow,
     TagModule,
     MessageModule,
     IconFieldModule,
@@ -44,6 +46,7 @@ export class UsersPage implements OnInit {
   private readonly notify = inject(NotifyService);
 
   // ---------- Actions groupées : activer ou suspendre plusieurs comptes ----------
+  readonly skeletonRows = SKELETON_ROWS;
   readonly selected = signal<User[]>([]);
   readonly bulkBusy = signal(false);
   readonly bulkItems = computed<MenuItem[]>(() => [
