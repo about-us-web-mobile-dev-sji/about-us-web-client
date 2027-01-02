@@ -389,8 +389,9 @@ export class SchoolSpacesChart {
     return space.status === SpaceStatus.ACTIVE && !space.deletedAt;
   }
 
+  /** La racine n'a pas de gérant : elle relève de l'administrateur de l'école. */
   canManageAdmin(space: Space): boolean {
-    return space.status === SpaceStatus.ACTIVE && !space.deletedAt;
+    return space.status === SpaceStatus.ACTIVE && !space.deletedAt && !this.isSchoolRoot(space);
   }
 
   /** L'espace d'où part la vue d'un gérant : il ne peut pas le sortir de son périmètre. */
@@ -657,6 +658,10 @@ export class SchoolSpacesChart {
   }
 
   getAdminSubtitle(space: Space): string {
+    // La racine relève de l'administrateur de l'école, pas d'un gérant.
+    if (this.isSchoolRoot(space) && !this.getManagerInfo(space)?.directLabel) {
+      return $localize`:@@spaces-root-admin:Administrateur de l'école`;
+    }
     const manager = this.getManagerInfo(space);
     if (!manager) {
       return $localize`:@@spaces-no-admin:Pas d'admin`;

@@ -19,6 +19,15 @@
       <p-progress-spinner strokeWidth="4" class="h-10! w-10!" />
       <p i18n="@@schools-list-loading" class="m-0">Chargement des écoles…</p>
     </div>
+  } @else if (facade.error() && facade.schools().length === 0) {
+    <!-- Un échec de chargement ne doit pas passer pour une liste vide. -->
+    <p-card>
+      <div class="grid justify-items-center gap-4 py-8 text-center" role="alert">
+        <span class="au-school-logo is-initial" aria-hidden="true"><i class="pi pi-exclamation-triangle"></i></span>
+        <p class="m-0 text-muted-color">Impossible de charger les écoles. Vérifiez votre connexion ou réessayez.</p>
+        <p-button label="Réessayer" icon="pi pi-refresh" severity="secondary" [outlined]="true" (onClick)="facade.loadSchools()" />
+      </div>
+    </p-card>
   } @else if (facade.schools().length === 0) {
     <p-card>
       <div class="grid justify-items-center gap-4 py-8 text-center">
