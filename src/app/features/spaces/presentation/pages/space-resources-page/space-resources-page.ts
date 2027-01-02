@@ -14,7 +14,10 @@ import { CardModule } from 'primeng/card';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
+import { SKELETON_ROWS, SkeletonRow } from '../../../../../shared/components/skeleton/skeleton-row';
 import { TagModule } from 'primeng/tag';
 import { ConfirmationService, MenuItem } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -54,6 +57,9 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
     ConfirmDialogModule,
     MenuModule,
     DatePipe,
+    MessageModule,
+    SkeletonModule,
+    SkeletonRow,
     TagModule,
     TooltipModule,
     ButtonModule,
@@ -107,6 +113,16 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
         </p-iconfield>
       </div>
 
+      @if (loadError()) {
+        <p-message severity="error" icon="pi pi-exclamation-circle">
+          <div class="flex flex-wrap items-center gap-3">
+            <span>Impossible de charger les ressources.</span>
+            <p-button label="Réessayer" severity="secondary" [outlined]="true" size="small" (onClick)="load()" />
+          </div>
+        </p-message>
+      }
+
+      @if (!loadError() || items().length > 0) {
       <p-card class="au-flush" aria-label="Ressources de l'espace">
         @if (items().length === 0 && !loading()) {
         <div class="au-empty">
@@ -133,7 +149,7 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
             }
         </div>
         } @else {
-          <p-table [value]="items()" [loading]="loading()" [tableStyle]="{ 'min-width': '36rem' }">
+          <p-table [value]="items()" [loading]="loading() && items().length > 0" [tableStyle]="{ 'min-width': '36rem' }">
             <ng-template #header>
               <tr>
                 <th>Nom</th>
@@ -174,9 +190,15 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
                 </td>
               </tr>
             </ng-template>
+            <ng-template #emptymessage>
+              @for (row of skeletonRows; track row) {
+                <tr appSkeletonRow [row]="row" [cells]="['text-long', 'text', 'num', 'text', 'tag', 'action']" [label]="row === 0 ? 'Chargement des ressources…' : null"></tr>
+              }
+            </ng-template>
           </p-table>
         }
       </p-card>
+      }
 
       @for (group of inherited(); track group.spaceId) {
         <section class="grid gap-3" [attr.aria-label]="'Documents hérités de ' + group.spaceName">
@@ -373,7 +395,18 @@ const ACCEPT_BY_CATEGORIE: Record<MediaCategorie, string> = {
       size="lg"
     >
       @if (versionsLoading()) {
-        <p class="m-0 text-muted-color">Chargement des versions…</p>
+        <ul class="m-0 grid list-none gap-3 p-0" aria-busy="true">
+          <li class="sr-only" role="status">Chargement des versions…</li>
+          @for (row of [0, 1, 2]; track row) {
+            <li class="flex items-center justify-between gap-3" aria-hidden="true">
+              <div class="grid gap-2">
+                <p-skeleton [width]="row === 0 ? '14rem' : row === 1 ? '11rem' : '12.5rem'" height="1rem" />
+                <p-skeleton [width]="row === 0 ? '17rem' : '15rem'" height="0.875rem" />
+              </div>
+              <p-skeleton [width]="row === 0 ? '5rem' : '5.5rem'" [height]="row === 0 ? '1.5rem' : '2.25rem'" [borderRadius]="row === 0 ? '999px' : '8px'" />
+            </li>
+          }
+        </ul>
       } @else if (versions(); as list) {
         <ul class="m-0 grid list-none gap-3 p-0">
           <li class="flex items-center justify-between gap-3">
@@ -445,6 +478,8 @@ export class SpaceResourcesPage implements OnInit {
   readonly spaceId = this.route.snapshot.paramMap.get('spaceId') ?? '';
   readonly uploading = signal(false);
   readonly loading = signal(false);
+  readonly loadError = signal(false);
+  readonly skeletonRows = SKELETON_ROWS;
   readonly items = signal<RessourceItem[]>([]);
   /** Documents des espaces parents, en lecture seule. */
   readonly inherited = signal<InheritedMedia[]>([]);
@@ -512,6 +547,7 @@ export class SpaceResourcesPage implements OnInit {
   async load(): Promise<void> {
     if (!this.spaceId) return;
     this.loading.set(true);
+    this.loadError.set(false);
     const term = this.search().trim();
     try {
       const [own, inherited] = await Promise.all([
@@ -520,8 +556,9 @@ export class SpaceResourcesPage implements OnInit {
       ]);
       this.items.set(own);
       this.inherited.set(inherited);
-    } catch (error) {
-      this.notify.fromError(error, 'Impossible de charger les ressources');
+    } catch {
+      // L'échec reste affiché à la place de la liste : il ne doit pas passer pour un espace vide.
+      this.loadError.set(true);
       this.items.set([]);
       this.inherited.set([]);
     } finally {

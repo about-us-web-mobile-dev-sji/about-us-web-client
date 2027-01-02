@@ -189,6 +189,21 @@ Rangée de filtres d'une liste :
 
 **Confirmation avant une action risquée** : un `p-confirmdialog`, avec l'action en `severity="danger"` et « Annuler » / « Garder » en `[text]`. Le résultat de l'action passe ensuite en popup.
 
+### Chargement : squelette ou indicateur
+
+Un **squelette** (`p-skeleton`) tient la place des données pendant le **premier chargement** d'une zone : il a la forme de ce qui va s'afficher (mêmes colonnes, mêmes cartes, mêmes libellés fixes), pour que rien ne saute à l'arrivée des données.
+- Tableaux : dans le `#emptymessage` du `p-table`, six lignes `tr[appSkeletonRow]` (`shared/components/skeleton/skeleton-row.ts`), une forme par colonne (`user`, `tag`, `num`, `action`…), dans l'ordre de l'en-tête. La première ligne porte `label` pour les lecteurs d'écran. Le `[loading]` du tableau ne vaut que s'il y a déjà des lignes.
+- Cartes (tableau de bord, écoles), organigramme (`app-org-chart-skeleton`), appareils connectés, détail d'un journal, historique des versions, recherche : mêmes gabarits que le contenu chargé.
+- Un squelette ne remplace jamais une erreur ni un état vide : l'échec affiche le `p-message` avec « Réessayer », la liste vide son message habituel.
+
+On garde un **indicateur** (bouton `[loading]`, voile du `p-table`) quand la forme de la page ne change pas :
+- une **action** (Enregistrer, Inviter, Se connecter, menu ⋮ d'une ligne, actions groupées) : le bouton tourne ;
+- le **rafraîchissement** d'une zone déjà remplie (Actualiser, filtre, page suivante, mode Live des journaux) : les données restent affichées ;
+- la recherche de personnes dans un champ à suggestions ;
+- le **démarrage** de l'application : la session est vérifiée avant qu'on sache quelle page suivra (connexion, portail, accès refusé). `index.html` affiche le logo et une barre de progression, avec leurs propres règles CSS (le thème n'est pas encore chargé).
+
+**Attente longue** : l'API gratuite s'endort et met jusqu'à une minute à répondre. Passé 8 s, une lecture (GET) est signalée par `SlowRequestTracker` (`core/http/slow-request.ts`) et un bandeau `.au-slow-banner` explique l'attente, en bas de l'écran. Au démarrage, `index.html` affiche le même message après 8 s. Les squelettes restent en place pendant ce temps.
+
 ## 9. Édition en place
 
 Pour modifier une valeur affichée dans un panneau de réglages, il n'y a pas de page « Modifier » séparée : la ligne passe en édition.

@@ -5296,6 +5296,26 @@ code, pre, kbd { font-family: var(--p-au-font-mono); }
 /* ---------- Actions groupées : cases de sélection ---------- */
 .au-col-check { width: 3rem; }
 .au-org-node:focus-visible { outline: 2px solid var(--p-primary-color); outline-offset: 6px; }
+.au-org-skeleton-frame { container-type: inline-size; }
+.au-org-skeleton { --au-org-skeleton-w: 14rem; display: grid; justify-items: center; padding: 2rem 1.25rem; }
+.au-org-skeleton-node { display: flex; align-items: center; gap: 0.75rem; width: var(--au-org-skeleton-w); padding: 0.875rem 1rem; border: 1px solid var(--au-border-strong); border-radius: var(--p-border-radius-lg); background: var(--au-card); }
+.au-org-skeleton-stem { width: 1px; height: 1.5rem; background: var(--au-border-strong); }
+.au-org-skeleton-children { position: relative; display: flex; gap: 1.5rem; padding-top: 1.5rem; }
+.au-org-skeleton-children::before { content: ''; position: absolute; top: 0; left: calc(var(--au-org-skeleton-w) / 2); right: calc(var(--au-org-skeleton-w) / 2); height: 1px; background: var(--au-border-strong); }
+.au-org-skeleton-child { position: relative; }
+.au-org-skeleton-child::before { content: ''; position: absolute; top: -1.5rem; left: 50%; width: 1px; height: 1.5rem; background: var(--au-border-strong); }
+/* La carte de l'organigramme est plus étroite que l'écran : on s'aligne sur sa largeur, pas sur celle de la fenêtre. */
+@container (max-width: 48rem) {
+  .au-org-skeleton { --au-org-skeleton-w: 11rem; }
+  .au-org-skeleton-child:nth-child(3) { display: none; }
+}
+@container (max-width: 27rem) {
+  .au-org-skeleton-child:nth-child(2) { display: none; }
+  .au-org-skeleton-children::before { display: none; }
+}
+/* Requête qui tarde (API en veille sur l'offre gratuite) : bandeau discret en bas de l'écran. */
+.au-slow-banner { position: fixed; bottom: 1.25rem; left: 50%; z-index: 1100; display: flex; align-items: center; gap: 0.75rem; max-width: min(34rem, calc(100vw - 2rem)); padding: 0.75rem 1rem; transform: translateX(-50%); border: 1px solid var(--p-content-border-color); border-radius: var(--p-border-radius-lg); background: var(--au-card); box-shadow: var(--p-au-float-shadow); font-size: 0.875rem; line-height: 1.25rem; color: var(--p-text-color); }
+.au-slow-banner .pi { flex: none; color: var(--p-primary-color); }
 .au-chart-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: start; }
 .au-chart-card { min-height: 24rem; }
 /* Hauteur fixe : la carte et son contenu forment une colonne, la zone de l'arbre prend le reste et défile. */

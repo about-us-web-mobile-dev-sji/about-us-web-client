@@ -5,7 +5,11 @@
   <header class="au-page-head">
     <div>
       <h1 class="au-page-title">Membres</h1>
-      <p class="m-0 mt-1 text-sm text-muted-color">{{ total() }} {{ total() > 1 ? 'personnes ont' : 'personne a' }} accès à cet espace.</p>
+      @if (result()) {
+        <p class="m-0 mt-1 text-sm text-muted-color">{{ total() }} {{ total() > 1 ? 'personnes ont' : 'personne a' }} accès à cet espace.</p>
+      } @else if (!loadError()) {
+        <p-skeleton width="14rem" height="1rem" class="mt-2" />
+      }
     </div>
     <div class="au-page-actions">
       <p-button label="Ajouter un membre" icon="pi pi-user-plus" (onClick)="addOpen.set(true)" />
@@ -22,7 +26,7 @@
   }
 
   <p-card class="au-flush" aria-label="Membres de l'espace">
-    <p-table [value]="members()" dataKey="userId" [rowSelectable]="rowSelectable" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '40rem' }">
+    <p-table [value]="members()" dataKey="userId" [rowSelectable]="rowSelectable" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading() && members().length > 0" [tableStyle]="{ 'min-width': '40rem' }">
       <ng-template #header>
         <tr>
           <th class="au-col-check"><p-table-header-checkbox ariaLabel="Tout sélectionner" /></th>
@@ -54,6 +58,11 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
+        @if (isLoading()) {
+          @for (row of skeletonRows; track row) {
+            <tr appSkeletonRow [row]="row" [cells]="['check', 'user', 'tag', 'num', 'action']" [label]="row === 0 ? 'Chargement des membres…' : null"></tr>
+          }
+        } @else if (!loadError()) {
         <tr>
           <td colspan="5">
             <div class="au-empty">
@@ -63,6 +72,7 @@
             </div>
           </td>
         </tr>
+        }
       </ng-template>
     </p-table>
     @if (total() > limit()) {

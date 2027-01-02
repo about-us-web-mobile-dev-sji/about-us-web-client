@@ -13,8 +13,8 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { OrganizationChart } from 'primeng/organizationchart';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SelectModule } from 'primeng/select';
+import { OrgChartSkeleton } from '../org-chart-skeleton/org-chart-skeleton';
 import { SpaceFacade } from '../../../application/space.facade';
 import { mapSpacesToOrgChartNodes } from '../../../infrastructure/mappers/space-org-chart.mapper';
 import type { Space, SpaceEffectiveManagers } from '../../../domain/models/space.model';
@@ -47,7 +47,7 @@ interface UserOption {
     InputTextModule,
     MessageModule,
     OrganizationChart,
-    ProgressSpinnerModule,
+    OrgChartSkeleton,
     SelectModule,
   ],
   templateUrl: './school-spaces-chart.html',
@@ -64,7 +64,8 @@ export class SchoolSpacesChart {
    */
   rootSpaceId = input<string | null>(null);
 
-  isLoading = signal(false);
+  // Vrai dès la création : l'état vide (« aucun espace ») ne doit pas clignoter avant le premier chargement.
+  isLoading = signal(true);
   isEnsuringRoot = signal(false);
   isCreating = signal(false);
   isAssigningManager = signal(false);
@@ -117,8 +118,10 @@ export class SchoolSpacesChart {
   }
 
   async bootstrap(schoolId: string): Promise<void> {
-    await this.loadUsers(schoolId);
-    await this.loadTree(schoolId);
+    // En parallèle : après une mise en veille de l'API, chaque aller-retour compte.
+    // Le squelette s'affiche dès maintenant, pas seulement pendant le chargement de l'arbre.
+    this.isLoading.set(true);
+    await Promise.all([this.loadUsers(schoolId), this.loadTree(schoolId)]);
   }
 
   async loadTree(schoolId: string): Promise<void> {

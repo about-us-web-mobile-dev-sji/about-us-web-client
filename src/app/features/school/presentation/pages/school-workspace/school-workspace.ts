@@ -5,6 +5,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, Ro
 import { filter, map, startWith } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
+import { SkeletonModule } from 'primeng/skeleton';
 import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
 import { Sidebar } from '@primeicons/angular/sidebar';
 import { SchoolFacade } from '../../../application/school.facade';
@@ -15,7 +16,7 @@ import { SchoolFacade } from '../../../application/school.facade';
  */
 @Component({
   selector: 'app-school-workspace',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, FormsModule, SelectModule, ButtonDirective, ButtonIcon, ButtonLabel, Sidebar],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, FormsModule, SelectModule, SkeletonModule, ButtonDirective, ButtonIcon, ButtonLabel, Sidebar],
   templateUrl: './school-workspace.html',
   host: { class: 'block flex-1 min-h-0' },
 })

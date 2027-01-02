@@ -12,13 +12,16 @@
   <!-- L'organigramme dans une carte, ses commandes dans une barre verticale à côté (façon outil de canevas). -->
   <div class="au-chart-layout">
   <p-card #chartCard class="au-flush au-chart-card" [style.height.px]="cardHeight()">
-  @if (isLoading()) {
-    <div class="grid justify-items-center gap-3 py-8 text-muted-color">
-      <p-progress-spinner strokeWidth="4" />
-      <p i18n="@@spaces-loading" class="m-0">Chargement de l'organigramme…</p>
-    </div>
+  @if (isLoading() && orgChartNodes().length === 0) {
+    <!-- Premier chargement : un arbre factice. Une actualisation garde l'arbre affiché (bouton de la barre). -->
+    <app-org-chart-skeleton />
   } @else if (errorMessage()) {
-    <p-message severity="error" class="m-5 block">{{ errorMessage() }}</p-message>
+    <p-message severity="error" icon="pi pi-exclamation-circle" class="m-5 block">
+      <div class="flex flex-wrap items-center gap-3">
+        <span>{{ errorMessage() }}</span>
+        <p-button i18n-label="@@spaces-retry" label="Réessayer" severity="secondary" [outlined]="true" size="small" (onClick)="bootstrap(schoolId())" />
+      </div>
+    </p-message>
   } @else if (orgChartNodes().length === 0 && rootSpaceId()) {
     <p i18n="@@spaces-managed-empty" class="m-0 py-8 text-center text-muted-color">Cet espace n'est plus disponible.</p>
   } @else if (orgChartNodes().length === 0) {

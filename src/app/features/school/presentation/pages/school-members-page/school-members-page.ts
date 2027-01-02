@@ -19,7 +19,9 @@ import { MessageModule } from 'primeng/message';
 import { PaginatorModule, type PaginatorState } from 'primeng/paginator';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TableModule } from 'primeng/table';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
+import { SKELETON_ROWS, SkeletonRow } from '../../../../../shared/components/skeleton/skeleton-row';
 import { errorCodeOf } from '../../../../../core/errors/app-error';
 import { errorMessage } from '../../../../../core/i18n/error-messages';
 import { UserChip } from '../../../../../shared/components/user-chip/user-chip';
@@ -46,6 +48,8 @@ type RoleFilter = 'ALL' | SchoolMemberRole;
     PaginatorModule,
     SelectButtonModule,
     TableModule,
+    SkeletonModule,
+    SkeletonRow,
     TagModule,
     UserChip,
     InviteMemberDialog,
@@ -82,6 +86,7 @@ export class SchoolMembersPage implements OnInit {
   readonly search = signal('');
   readonly page = signal(1);
   readonly limit = signal(20);
+  readonly skeletonRows = SKELETON_ROWS;
   readonly result = signal<MemberPage | null>(null);
   readonly isLoading = signal(false);
   readonly loadError = signal<string | null>(null);

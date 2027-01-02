@@ -41,6 +41,10 @@
       }
     } @else {
     <label class="px-1 text-sm font-semibold text-color" for="ws-school">Sélectionner une école</label>
+    @if (facade.schools().length === 0 && facade.isLoading()) {
+      <!-- Le sélecteur garde sa place pendant le chargement de la liste des écoles. -->
+      <p-skeleton height="2.625rem" class="mb-3" aria-hidden="true" />
+    } @else {
     <p-select
       inputId="ws-school"
       class="mb-3 w-full"
@@ -51,9 +55,10 @@
       (ngModelChange)="switchSchool($event)"
       [filter]="facade.schools().length > 8"
       filterBy="name"
-      placeholder="Chargement…"
+      placeholder="Choisir une école"
       appendTo="body"
     />
+    }
     }
 
     <nav class="grid gap-0.5">

@@ -8,7 +8,9 @@ import { Menu, MenuModule } from 'primeng/menu';
 import { MessageModule } from 'primeng/message';
 import { PaginatorModule, type PaginatorState } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
+import { SKELETON_ROWS, SkeletonRow } from '../../../../../shared/components/skeleton/skeleton-row';
 import { NotifyService } from '../../../../../core/notifications/notify.service';
 import { UserChip } from '../../../../../shared/components/user-chip/user-chip';
 import { BulkMenu, bulkSummary, runBulk } from '../../../../../shared/components/bulk-bar/bulk-bar';
@@ -21,7 +23,7 @@ import { SpaceWorkspace } from '../space-workspace/space-workspace';
 /** Onglet « Membres » d'un espace : liste paginée, ajout depuis les membres de l'école, retrait. */
 @Component({
   selector: 'app-space-members-page',
-  imports: [ButtonModule, CardModule, ConfirmDialogModule, MenuModule, MessageModule, PaginatorModule, TableModule, TagModule, UserChip, AddSpaceMemberDialog, BulkMenu],
+  imports: [ButtonModule, CardModule, ConfirmDialogModule, MenuModule, MessageModule, PaginatorModule, SkeletonModule, SkeletonRow, TableModule, TagModule, UserChip, AddSpaceMemberDialog, BulkMenu],
   providers: [ConfirmationService],
   templateUrl: './space-members-page.html',
 })
@@ -38,6 +40,7 @@ export class SpaceMembersPage implements OnInit {
   readonly spaceId = this.route.snapshot.paramMap.get('spaceId') ?? '';
   readonly page = signal(1);
   readonly limit = signal(20);
+  readonly skeletonRows = SKELETON_ROWS;
   readonly result = signal<MembersResult | null>(null);
   readonly isLoading = signal(false);
   readonly loadError = signal(false);

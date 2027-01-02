@@ -23,7 +23,20 @@
   }
 
   @if (isLoadingList()) {
-    <p [class]="embedded() ? 'm-0 px-6 py-4 text-muted-color' : 'm-0 text-muted-color'" i18n="@@auth.sessions.loading">Chargement des appareils…</p>
+    <p class="sr-only" role="status" i18n="@@auth.sessions.loading">Chargement des appareils…</p>
+    <!-- Deux appareils factices : icône, nom, activité, bouton. -->
+    <ul class="m-0 flex list-none flex-col p-0" aria-hidden="true">
+      @for (row of [0, 1]; track row) {
+        <li class="au-session" [class.px-6]="embedded()">
+          <p-skeleton size="1.25rem" borderRadius="4px" />
+          <div class="grid min-w-0 flex-1 gap-1.5">
+            <p-skeleton [width]="row === 0 ? '12rem' : '9.5rem'" height="1rem" />
+            <p-skeleton [width]="row === 0 ? '17rem' : '15rem'" height="0.875rem" />
+          </div>
+          <p-skeleton [width]="row === 0 ? '7rem' : '5rem'" height="2rem" borderRadius="8px" />
+        </li>
+      }
+    </ul>
   } @else {
     <ul class="m-0 flex list-none flex-col p-0">
       @for (session of sessions(); track session.id) {

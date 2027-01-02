@@ -5,6 +5,7 @@ import { map } from 'rxjs';
 import { MenuItem } from 'primeng/api';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
+import { SkeletonModule } from 'primeng/skeleton';
 import { SpaceFacade } from '../../../application/space.facade';
 import { PortalScopeFacade } from '../../../../portal/application/portal-scope.facade';
 import type { Space } from '../../../domain/models/space.model';
@@ -31,6 +32,7 @@ import { SpaceNavStore } from '../../../../../core/layout/space-nav.store';
     RouterLinkActive,
     RouterOutlet,
     BreadcrumbModule,
+    SkeletonModule,
     ButtonDirective,
     ButtonIcon,
     ButtonLabel,
@@ -38,7 +40,15 @@ import { SpaceNavStore } from '../../../../../core/layout/space-nav.store';
   host: { '[class]': "managerView() ? 'grid gap-4' : 'flex min-h-0 flex-1'" },
   template: `
     @if (managerView()) {
-      <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
+      @if (pathStatus() === 'loading' && crumbs().length === 0) {
+        <!-- Fil d'Ariane en attente : maison, puis le nom de l'espace. -->
+        <div class="flex h-6 items-center gap-3" aria-hidden="true">
+          <p-skeleton size="1rem" />
+          <p-skeleton width="9rem" height="0.875rem" />
+        </div>
+      } @else {
+        <p-breadcrumb [home]="crumbHome" [model]="crumbs()" styleClass="bg-transparent! p-0!" />
+      }
       @for (id of [spaceId()]; track id) {
         <router-outlet />
       }
@@ -53,9 +63,13 @@ import { SpaceNavStore } from '../../../../../core/layout/space-nav.store';
         }
         <div class="au-space-id">
           <i class="pi pi-sitemap" aria-hidden="true"></i>
-          <span class="au-space-name" [title]="space()?.name ?? ''">{{
-            space()?.name ?? '…'
-          }}</span>
+          @if (space(); as current) {
+            <span class="au-space-name" [title]="current.name">{{ current.name }}</span>
+          } @else if (pathStatus() === 'loading') {
+            <p-skeleton width="8rem" height="1rem" aria-hidden="true" />
+          } @else {
+            <span class="au-space-name">…</span>
+          }
         </div>
         <nav class="grid gap-0.5">
           @for (tab of tabs(); track tab.path) {
@@ -102,6 +116,8 @@ export class SpaceWorkspace {
 
   /** L'espace et ses ancêtres, de la racine à lui. */
   private readonly path = signal<Space[]>([]);
+  /** État du chargement de l'espace : les onglets qui en dépendent montrent un squelette, puis l'erreur. */
+  readonly pathStatus = signal<'loading' | 'ready' | 'error'>('loading');
   readonly space = computed(() => this.path().find((space) => space.id === this.spaceId()) ?? null);
   /** École de l'espace ouvert : connue une fois l'espace chargé quand l'adresse ne la porte pas. */
   readonly spaceSchoolId = computed(() => this.schoolId() || this.space()?.schoolId || '');
@@ -176,12 +192,23 @@ export class SpaceWorkspace {
     if (spaceId) void this.load(spaceId);
   });
 
+  /** Relance le chargement de l'espace courant (bouton « Réessayer »). */
+  reload(): void {
+    const spaceId = this.spaceId();
+    if (spaceId) void this.load(spaceId);
+  }
+
   private async load(spaceId: string): Promise<void> {
+    this.pathStatus.set('loading');
     try {
       const path = await this.facade.getPathFromRoot(spaceId);
-      if (spaceId === this.spaceId()) this.path.set(path);
+      if (spaceId !== this.spaceId()) return;
+      this.path.set(path);
+      this.pathStatus.set('ready');
     } catch {
-      if (spaceId === this.spaceId()) this.path.set([]);
+      if (spaceId !== this.spaceId()) return;
+      this.path.set([]);
+      this.pathStatus.set('error');
     }
   }
 }

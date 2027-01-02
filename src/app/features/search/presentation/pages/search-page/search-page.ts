@@ -8,7 +8,9 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { SelectButtonModule } from 'primeng/selectbutton';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
+import { SkeletonRow } from '../../../../../shared/components/skeleton/skeleton-row';
 import { TagModule } from 'primeng/tag';
 import { CorpusSearchFacade } from '../../../application/corpus-search.facade';
 import { DocumentHit } from '../../../domain/models/corpus-search.model';
@@ -37,6 +39,8 @@ const CATEGORIE_LABELS: Record<DocumentHit['categorie'], string> = {
     InputTextModule,
     MessageModule,
     SelectButtonModule,
+    SkeletonModule,
+    SkeletonRow,
     TableModule,
     TagModule,
   ],

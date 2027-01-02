@@ -1,5 +1,13 @@
 <router-outlet />
 
+@if (slowApi()) {
+  <!-- L'API gratuite s'endort après une période sans visite : le réveil prend jusqu'à une minute. -->
+  <div class="au-slow-banner" role="status">
+    <i class="pi pi-hourglass" aria-hidden="true"></i>
+    <span>Le serveur se réveille après une période d'inactivité. Le chargement peut prendre jusqu'à une minute.</span>
+  </div>
+}
+
 <!-- Popups de notification de toute l'application (voir NotifyService et DESIGN.md). -->
 <p-toast key="app" position="top-right" class="au-toast" [breakpoints]="{ '640px': { width: 'calc(100vw - 2rem)', right: '1rem' } }">
   <ng-template #message let-message>

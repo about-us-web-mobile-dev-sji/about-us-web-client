@@ -102,7 +102,7 @@
     <div class="au-logs-body" [class.has-detail]="selected()">
     <div class="au-logs-list">
     <div class="au-logs-scroll">
-      <p-table [value]="facade.logs()" [loading]="facade.isLoading() && !live()" class="au-logs-table" [tableStyle]="{ 'min-width': '60rem' }">
+      <p-table [value]="facade.logs()" [loading]="facade.isLoading() && !live() && facade.logs().length > 0" class="au-logs-table" [tableStyle]="{ 'min-width': '60rem' }">
         <ng-template #header>
           <tr>
             <th class="w-[10.5rem]">Heure</th>
@@ -131,11 +131,17 @@
           </tr>
         </ng-template>
         <ng-template #emptymessage>
-          <tr>
-            <td colspan="5" class="au-logs-empty">
-              {{ hasFilters() ? 'Aucun journal ne correspond à ces filtres.' : 'Aucun journal pour le moment.' }}
-            </td>
-          </tr>
+          @if (facade.isLoading() && !live()) {
+            @for (row of skeletonRows; track row) {
+              <tr appSkeletonRow [row]="row" [cells]="['mono', 'tag', 'mono', 'text', 'text-long']" [label]="row === 0 ? 'Chargement des journaux…' : null"></tr>
+            }
+          } @else if (!facade.error()) {
+            <tr>
+              <td colspan="5" class="au-logs-empty">
+                {{ hasFilters() ? 'Aucun journal ne correspond à ces filtres.' : 'Aucun journal pour le moment.' }}
+              </td>
+            </tr>
+          }
         </ng-template>
       </p-table>
     </div>

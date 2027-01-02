@@ -49,7 +49,7 @@
   }
 
   <p-card class="au-flush" aria-label="Liste des utilisateurs">
-    <p-table [value]="facade.users.data()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="facade.users.loading()" [tableStyle]="{ 'min-width': '44rem' }">
+    <p-table [value]="facade.users.data()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="facade.users.loading() && facade.users.data().length > 0" [tableStyle]="{ 'min-width': '44rem' }">
       <ng-template #header>
         <tr>
           <th class="au-col-check"><p-table-header-checkbox ariaLabel="Tout sélectionner" /></th>
@@ -87,9 +87,15 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr>
-          <td colspan="5" class="p-8 text-center text-muted-color">Aucun utilisateur ne correspond à cette recherche.</td>
-        </tr>
+        @if (facade.users.loading()) {
+          @for (row of skeletonRows; track row) {
+            <tr appSkeletonRow [row]="row" [cells]="['check', 'user-sm', 'text-long', 'tag', 'action']" [label]="row === 0 ? 'Chargement des utilisateurs…' : null"></tr>
+          }
+        } @else if (!facade.users.error()) {
+          <tr>
+            <td colspan="5" class="p-8 text-center text-muted-color">Aucun utilisateur ne correspond à cette recherche.</td>
+          </tr>
+        }
       </ng-template>
     </p-table>
     <p-paginator

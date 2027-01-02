@@ -15,10 +15,24 @@
   </header>
 
   @if (facade.isLoading() && facade.schools().length === 0) {
-    <div class="grid justify-items-center gap-3 py-12 text-muted-color">
-      <p-progress-spinner strokeWidth="4" class="h-10! w-10!" />
-      <p i18n="@@schools-list-loading" class="m-0">Chargement des écoles…</p>
-    </div>
+    <!-- Mêmes cartes que la liste : logo, statut, nom, site. -->
+    <p i18n="@@schools-list-loading" class="sr-only" role="status">Chargement des écoles…</p>
+    <ul class="au-school-grid" aria-hidden="true">
+      @for (card of [0, 1, 2, 3, 4, 5]; track card) {
+        <li>
+          <div class="au-school-card">
+            <div class="au-school-card-top">
+              <p-skeleton size="3rem" borderRadius="12px" />
+              <p-skeleton [width]="card % 3 ? '4.5rem' : '5.5rem'" height="1.5rem" borderRadius="999px" />
+            </div>
+            <div class="grid gap-2">
+              <p-skeleton [width]="card % 2 ? '60%' : '75%'" height="1.125rem" />
+              <p-skeleton [width]="card % 3 ? '45%' : '55%'" height="0.875rem" />
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
   } @else if (facade.error() && facade.schools().length === 0) {
     <!-- Un échec de chargement ne doit pas passer pour une liste vide. -->
     <p-card>

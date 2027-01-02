@@ -58,7 +58,7 @@
   }
 
   <p-card class="au-flush" aria-label="Liste des invitations">
-    <p-table [value]="invitations()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading()" [tableStyle]="{ 'min-width': '52rem' }">
+    <p-table [value]="invitations()" dataKey="id" [selection]="selected()" (selectionChange)="selected.set($event)" [loading]="isLoading() && invitations().length > 0" [tableStyle]="{ 'min-width': '52rem' }">
       <ng-template #header>
         <tr>
           @if (canBulk()) {
@@ -119,11 +119,22 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr>
-          <td colspan="6" class="p-8 text-center text-muted-color">
-            {{ search() ? 'Aucune invitation ne correspond à cette recherche.' : 'Aucune invitation dans cette catégorie.' }}
-          </td>
-        </tr>
+        @if (isLoading()) {
+          @for (row of skeletonRows; track row) {
+            <tr
+              appSkeletonRow
+              [row]="row"
+              [cells]="canBulk() ? ['check', 'icon-text', 'tag', 'user-sm', 'num', 'num', 'action'] : ['icon-text', 'tag', 'user-sm', 'num', 'num', 'action']"
+              [label]="row === 0 ? 'Chargement des invitations…' : null"
+            ></tr>
+          }
+        } @else if (!loadError()) {
+          <tr>
+            <td colspan="7" class="p-8 text-center text-muted-color">
+              {{ search() ? 'Aucune invitation ne correspond à cette recherche.' : 'Aucune invitation dans cette catégorie.' }}
+            </td>
+          </tr>
+        }
       </ng-template>
     </p-table>
     @if (total() > limit()) {

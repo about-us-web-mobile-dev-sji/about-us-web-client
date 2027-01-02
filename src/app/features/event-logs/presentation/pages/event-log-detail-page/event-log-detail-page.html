@@ -8,7 +8,31 @@
   </header>
 
   @if (eventLogsFacade.isLoading()) {
-    <p-card><p i18n="@@event-log-loading" class="m-0 text-center text-muted-color">Chargement du détail...</p></p-card>
+    <!-- Les libellés sont connus d'avance : seules les valeurs attendent. -->
+    <p i18n="@@event-log-loading" class="sr-only" role="status">Chargement du détail…</p>
+    <p-card class="au-flush" aria-hidden="true">
+      <dl class="m-0 divide-y divide-(--p-content-border-color)">
+        @for (row of skeletonRows; track row.label) {
+          <div class="grid gap-1.5 px-5 py-4 sm:grid-cols-[minmax(150px,0.35fr)_1fr] sm:gap-5">
+            <dt class="text-sm text-muted-color">{{ row.label }}</dt>
+            <dd class="m-0">
+              @if (row.kind === 'user') {
+                <div class="flex items-center gap-2.5">
+                  <p-skeleton shape="circle" size="2.25rem" />
+                  <div class="grid gap-1.5"><p-skeleton width="9rem" height="0.875rem" /><p-skeleton width="12rem" height="0.75rem" /></div>
+                </div>
+              } @else if (row.kind === 'payload') {
+                <div class="grid gap-2">
+                  <p-skeleton width="30%" height="0.8125rem" /><p-skeleton width="55%" height="0.8125rem" /><p-skeleton width="45%" height="0.8125rem" />
+                </div>
+              } @else {
+                <p-skeleton [width]="row.width" height="1rem" />
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </p-card>
   } @else if (eventLogsFacade.error(); as error) {
     <p-message severity="error" icon="pi pi-exclamation-circle">{{ error }}</p-message>
   } @else if (log) {

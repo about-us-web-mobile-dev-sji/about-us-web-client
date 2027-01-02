@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { MessageModule } from 'primeng/message';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { SkeletonModule } from 'primeng/skeleton';
 import { DashboardFacade } from '../../../application/dashboard.facade';
 import { DashboardAlert } from '../../../domain/models/dashboard.model';
 
@@ -19,10 +19,12 @@ interface Tile {
   host: { class: 'flex flex-1' },
   selector: 'app-super-admin-dashboard',
   templateUrl: './super-admin-dashboard.html',
-  imports: [ButtonModule, CardModule, MessageModule, ProgressSpinnerModule, RouterLink, DatePipe],
+  imports: [ButtonModule, CardModule, MessageModule, SkeletonModule, RouterLink, DatePipe],
 })
 export class SuperAdminDashboard implements OnInit {
   readonly facade = inject(DashboardFacade);
+  /** Six tuiles, comme le tableau de bord chargé (écoles, utilisateurs, espaces, documents, questions, signalements). */
+  readonly skeletonTiles = [0, 1, 2, 3, 4, 5];
 
   readonly tiles = computed<Tile[]>(() => {
     const d = this.facade.dashboard();
