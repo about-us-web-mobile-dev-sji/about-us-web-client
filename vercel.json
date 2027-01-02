@@ -10,7 +10,7 @@
     }
   ],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://about-us-app.onrender.com/:path*" },
+    { "source": "/api/:path*", "destination": "https://app-4zuo.onrender.com/:path*" },
     { "source": "/en-US/:path*", "destination": "/en-US/index.html" },
     { "source": "/fr-CA/:path*", "destination": "/fr-CA/index.html" }
   ]
